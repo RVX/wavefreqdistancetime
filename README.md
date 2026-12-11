@@ -49,7 +49,9 @@ These are reference values, not measurements of a specific environment or sample
 | Angular frequency | \(\omega = 2\pi f\) |
 | Wavenumber | \(k = 2\pi/\lambda\) |
 
-Here, \(v\) is propagation speed, \(f\) is frequency, \(\lambda\) is wavelength, and \(T\) is period.
+The core formula is **\(\lambda = v/f\)**: divide the wave's speed by its frequency to find the distance it travels during one cycle. Here, \(v\) is speed in meters per second, \(f\) is frequency in cycles per second (hertz), and \(\lambda\) is wavelength in meters. For example, sound travels through air at about 343 m/s at 20 °C, so a 1 Hz wave has a wavelength of about 343 m; at 100 Hz, its wavelength is about 3.43 m. At a fixed speed, higher frequency means shorter wavelength.
+
+The period \(T\) is the time for one cycle, so \(T = 1/f\). The other formulas describe the same relationships in terms of frequency, angular frequency, and wavenumber.
 
 ## Notes
 
