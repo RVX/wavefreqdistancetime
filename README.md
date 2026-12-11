@@ -9,7 +9,7 @@ A single-page tool for exploring how frequency, wavelength, period, and propagat
 Open [`wavefreqdistancetime.html`](./wavefreqdistancetime.html) in a modern browser. No installation, build step, or server is required. The calculator runs locally; an internet connection is needed to load its styling and fonts from CDNs.
 
 1. Select a medium. Adjust air temperature, choose **SEAWATER** for ocean conditions, or edit the speed to use a custom medium.
-2. Enter a frequency, wavelength, or period and choose its unit. The other values update automatically.
+2. Enter a frequency, wavelength, or period. The other values update automatically. Unit selectors convert the displayed number without changing the wave (for example, 1 Hz becomes 0.001 kHz).
 3. Use the analysis tools below the calculator to compare media, inspect sampling, save a setup, or export results.
 
 ## Features

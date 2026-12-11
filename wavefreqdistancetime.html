@@ -402,23 +402,23 @@
 
                 <!-- DSP Sample Rates Table -->
                 <div class="border border-[#362920] bg-[#231b15]">
-                    <div class="px-2 py-1 bg-[#120e0b] border-b border-[#362920] grid grid-cols-3 text-[9px] font-mono text-[#b5a393] uppercase">
+                    <div class="px-2 py-1 bg-[#120e0b] border-b border-[#362920] grid grid-cols-3 gap-x-2 text-[9px] font-mono text-[#b5a393] uppercase">
                         <span>SAMPLE RATE (Fs)</span>
                         <span class="text-right">SAMPLES / CYCLE</span>
                         <span class="text-right">NYQUIST</span>
                     </div>
                     <div class="divide-y divide-[#362920] font-mono text-[10px] tabular-nums">
-                        <div class="px-2 py-1 grid grid-cols-3 items-center">
+                        <div class="px-2 py-1 grid grid-cols-3 gap-x-2 items-center">
                             <span class="text-[#f3ebe1]">44.1 kHz <span class="text-[9px] text-[#7d6b5d]">CD</span></span>
                             <span id="spc441" class="text-[#f3ebe1] font-semibold text-right">44,100.0</span>
                             <span id="nyq441" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;22.05k)</span>
                         </div>
-                        <div class="px-2 py-1 grid grid-cols-3 items-center">
+                        <div class="px-2 py-1 grid grid-cols-3 gap-x-2 items-center">
                             <span class="text-[#f3ebe1]">48.0 kHz <span class="text-[9px] text-[#7d6b5d]">PRO</span></span>
                             <span id="spc480" class="text-[#f3ebe1] font-semibold text-right">48,000.0</span>
                             <span id="nyq480" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;24.00k)</span>
                         </div>
-                        <div class="px-2 py-1 grid grid-cols-3 items-center">
+                        <div class="px-2 py-1 grid grid-cols-3 gap-x-2 items-center">
                             <span class="text-[#f3ebe1]">96.0 kHz <span class="text-[9px] text-[#7d6b5d]">HI-RES</span></span>
                             <span id="spc960" class="text-[#f3ebe1] font-semibold text-right">96,000.0</span>
                             <span id="nyq960" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;48.00k)</span>
@@ -773,6 +773,7 @@
             wavelengthM: 343.21,   // m
             periodS: 1.0,          // s
             lastEdited: 'freq',    // 'freq' | 'wave' | 'period'
+            sourceValue: 1,        // Last edited value in base units, before display rounding
             isPlaying: true,
             phaseRad: 0,           // 0 to 2π radians
             simSpeedMode: '0.25',  // '1' | '0.25' | '0.05' | 'auto'
@@ -897,11 +898,12 @@
 
         // Clean number formatter for input boxes
         function formatInputNumber(val) {
-            if (!isFinite(val) || val <= 0) return '';
-            if (val >= 10000) return parseFloat(val.toFixed(2));
-            if (val >= 100) return parseFloat(val.toFixed(4));
-            if (val >= 1) return parseFloat(val.toFixed(6));
-            return parseFloat(val.toPrecision(6));
+            if (!Number.isFinite(val) || val < 0) return '';
+            const rounded = Number(val.toPrecision(12));
+            const display = Number.isFinite(rounded) ? rounded : val;
+            return display >= 1e9 || (display > 0 && display < 1e-4)
+                ? display.toExponential()
+                : String(display);
         }
 
         // Auto-scaled time formatter (s, ms, µs, ns, ps)
@@ -953,6 +955,7 @@
             if (hz >= 1e9) return `${(hz / 1e9).toFixed(3)} GHz`;
             if (hz >= 1e6) return `${(hz / 1e6).toFixed(3)} MHz`;
             if (hz >= 1e3) return `${(hz / 1e3).toFixed(3)} kHz`;
+            if (hz < 0.01) return `${hz.toExponential(3)} Hz`;
             return `${hz.toFixed(hz >= 100 ? 1 : 2)} Hz`;
         }
 
@@ -1007,55 +1010,42 @@
             syncCalculations();
         }
 
-        // Tri-Directional Synchronized Calculation Engine
-        function syncCalculations() {
-            const v = state.velocity;
-            const freqMult = parseFloat(el.freqUnit.value);
-            const waveMult = parseFloat(el.waveUnit.value);
-            const periodMult = parseFloat(el.periodUnit.value);
+        const waveFields = {
+            freq: { input: el.freqInput, unit: el.freqUnit, property: 'freqHz' },
+            wave: { input: el.waveInput, unit: el.waveUnit, property: 'wavelengthM' },
+            period: { input: el.periodInput, unit: el.periodUnit, property: 'periodS' }
+        };
 
-            if (state.lastEdited === 'freq') {
-                const rawF = parseFloat(el.freqInput.value);
-                if (!isNaN(rawF) && rawF > 0) {
-                    state.freqHz = rawF * freqMult;
-                    state.wavelengthM = v / state.freqHz;
-                    state.periodS = 1 / state.freqHz;
-                    el.waveInput.value = formatInputNumber(state.wavelengthM / waveMult);
-                    el.periodInput.value = formatInputNumber(state.periodS / periodMult);
-                } else {
-                    state.freqHz = 0;
-                    state.wavelengthM = 0;
-                    state.periodS = 0;
-                }
-            } else if (state.lastEdited === 'wave') {
-                const rawW = parseFloat(el.waveInput.value);
-                if (!isNaN(rawW) && rawW > 0) {
-                    state.wavelengthM = rawW * waveMult;
-                    state.freqHz = v / state.wavelengthM;
-                    state.periodS = 1 / state.freqHz;
-                    el.freqInput.value = formatInputNumber(state.freqHz / freqMult);
-                    el.periodInput.value = formatInputNumber(state.periodS / periodMult);
-                } else {
-                    state.freqHz = 0;
-                    state.wavelengthM = 0;
-                    state.periodS = 0;
-                }
-            } else if (state.lastEdited === 'period') {
-                const rawT = parseFloat(el.periodInput.value);
-                if (!isNaN(rawT) && rawT > 0) {
-                    state.periodS = rawT * periodMult;
-                    state.freqHz = 1 / state.periodS;
-                    state.wavelengthM = v / state.freqHz;
-                    el.freqInput.value = formatInputNumber(state.freqHz / freqMult);
-                    el.waveInput.value = formatInputNumber(state.wavelengthM / waveMult);
-                } else {
-                    state.freqHz = 0;
-                    state.wavelengthM = 0;
-                    state.periodS = 0;
-                }
+        function renderWaveField(key) {
+            const { input, unit, property } = waveFields[key];
+            const value = key === state.lastEdited ? state.sourceValue : state[property];
+            if (!(value > 0)) {
+                input.value = key === state.lastEdited && value === 0 ? '0' : '';
+                return;
             }
+            const converted = value / Number(unit.value);
+            input.value = converted > 0 ? formatInputNumber(converted) : '';
+            if (!input.value) showToast('VALUE OUT OF RANGE IN THIS UNIT');
+        }
 
+        function syncCalculations(editedKey) {
+            const source = state.sourceValue;
+            const f = state.lastEdited === 'wave' ? state.velocity / source
+                : state.lastEdited === 'period' ? 1 / source : source;
+            const wavelength = state.lastEdited === 'wave' ? source : state.velocity / f;
+            const period = state.lastEdited === 'period' ? source : 1 / f;
+            const valid = [f, wavelength, period].every(value => Number.isFinite(value) && value > 0);
+            state.freqHz = valid ? f : 0;
+            state.wavelengthM = valid ? wavelength : 0;
+            state.periodS = valid ? period : 0;
+            for (const key of Object.keys(waveFields)) {
+                if (key !== editedKey) renderWaveField(key);
+            }
             updateAllTelemetry();
+            requestOscilloscopeFrame();
+            if (!valid && source !== 0 && (editedKey ? waveFields[editedKey].input.value !== '' : !Number.isNaN(source))) {
+                showToast('ENTER A NONNEGATIVE VALUE WITHIN THE CALCULATOR RANGE');
+            }
         }
 
         // Update all numeric readouts, tables, and classifications
@@ -1071,9 +1061,9 @@
             el.headerVelocityKmh.textContent = `${vKmh >= 10000 ? Math.round(vKmh).toLocaleString('en-US') : vKmh.toFixed(1)} km/h`;
 
             // CH-A Secondary
-            el.baseHzReadout.textContent = f > 0 ? `${f >= 10000 ? f.toExponential(3) : f.toFixed(3)} Hz` : '0 Hz';
+            el.baseHzReadout.textContent = f > 0 ? `${f >= 10000 || f < 0.001 ? f.toExponential(3) : f.toFixed(3)} Hz` : '0 Hz';
             const omega = 2 * Math.PI * f;
-            el.angularFreqReadout.textContent = omega > 0 ? `${omega >= 10000 ? omega.toExponential(3) : omega.toFixed(3)} rad/s` : '0 rad/s';
+            el.angularFreqReadout.textContent = omega > 0 ? `${omega >= 10000 || omega < 0.001 ? omega.toExponential(3) : omega.toFixed(3)} rad/s` : '0 rad/s';
 
             // CH-B Secondary
             el.metricAutoReadout.textContent = formatMetricAuto(lambda);
@@ -1085,7 +1075,7 @@
 
             // Module 3: Transducer Excursion Timing Narrative & Matrix
             el.narrativeFreq.textContent = formatFreqAuto(f);
-            el.narrativeCycles.textContent = f >= 1e6
+            el.narrativeCycles.textContent = f >= 1e6 || (f > 0 && f < 0.01)
                 ? `${f.toExponential(3)} cycles/sec`
                 : f >= 1000
                     ? `${f.toLocaleString('en-US', { maximumFractionDigits: 1 })} cycles/sec`
@@ -1121,9 +1111,9 @@
                 const m = lambda * row.mult;
                 const cm = m * 100;
                 const mm = m * 1000;
-                const mStr = m > 0 ? (m >= 100 ? m.toFixed(2) : m >= 0.01 ? m.toFixed(3) : m.toExponential(2)) : '0';
-                const cmStr = cm > 0 ? (cm >= 100 ? cm.toFixed(1) : cm >= 0.1 ? cm.toFixed(2) : cm.toExponential(2)) : '0';
-                const mmStr = mm > 0 ? (mm >= 100 ? mm.toFixed(1) : mm >= 1 ? mm.toFixed(1) : mm.toExponential(2)) : '0';
+                const mStr = m >= 1e8 ? m.toExponential(5) : m > 0 ? (m >= 100 ? m.toFixed(2) : m >= 0.01 ? m.toFixed(3) : m.toExponential(2)) : '0';
+                const cmStr = cm >= 1e8 ? cm.toExponential(5) : cm > 0 ? (cm >= 100 ? cm.toFixed(1) : cm >= 0.1 ? cm.toFixed(2) : cm.toExponential(2)) : '0';
+                const mmStr = mm >= 1e8 ? mm.toExponential(5) : mm > 0 ? (mm >= 1 ? mm.toFixed(1) : mm.toExponential(2)) : '0';
                 const impStr = formatImperial(m);
 
                 html += `
@@ -1175,7 +1165,12 @@
                 return Number(el.sampleRateSelect.value);
             }
             const rate = Number(el.customSampleRateInput.value);
-            return Number.isFinite(rate) && rate > 0 && rate <= 1e9 ? rate : NaN;
+            return Number.isFinite(rate) && rate >= 1 && rate <= 1e9 ? rate : NaN;
+        }
+
+        function getAliasFrequency(frequency, sampleRate) {
+            const remainder = frequency % sampleRate;
+            return Math.min(remainder, sampleRate - remainder);
         }
 
         function renderSamplingVisualizer() {
@@ -1231,7 +1226,7 @@
                 el.samplingNote.textContent = 'At zero frequency, the signal is DC and has no oscillation to alias.';
                 canvas.setAttribute('aria-label', 'Zero-frequency DC signal; no aliasing.');
             } else {
-                aliasFrequency = Math.abs(((frequency + nyquist) % sampleRate) - nyquist);
+                aliasFrequency = getAliasFrequency(frequency, sampleRate);
                 const samplesPerCycle = sampleRate / frequency;
                 el.sampleCountReadout.textContent = formatSamplesPerCycle(samplesPerCycle);
                 const aliasStatus = frequency > nyquist
@@ -1316,7 +1311,7 @@
         function updateSpectrumAndDsp(f, lambda) {
             // Wavenumber k = 2π / λ
             const k = lambda > 0 ? (2 * Math.PI) / lambda : 0;
-            el.wavenumberReadout.textContent = k > 0 ? `k = ${k >= 1000 ? k.toExponential(2) : k.toFixed(4)} rad/m` : 'k = 0 rad/m';
+            el.wavenumberReadout.textContent = k > 0 ? `k = ${k >= 1000 || k < 0.001 ? k.toExponential(2) : k.toFixed(4)} rad/m` : 'k = 0 rad/m';
 
             // Band classification
             let bandShort = 'N/A';
@@ -1379,7 +1374,7 @@
             if (f <= 0) {
                 spcEl.textContent = '∞';
                 nyqEl.textContent = 'DC';
-                nyqEl.className = 'text-[10px] text-[#b5a393]';
+                nyqEl.className = 'text-[10px] text-right text-[#b5a393]';
                 return;
             }
             const samplesPerCycle = fs / f;
@@ -1388,13 +1383,13 @@
 
             if (f < nyquist) {
                 nyqEl.textContent = `PASS (<${(nyquist / 1000).toFixed(2)}k)`;
-                nyqEl.className = 'text-[10px] text-[#e06d53]';
+                nyqEl.className = 'text-[10px] text-right text-[#e06d53]';
             } else if (f === nyquist) {
                 nyqEl.textContent = 'AT NYQUIST';
-                nyqEl.className = 'text-[10px] text-amber-400';
+                nyqEl.className = 'text-[10px] text-right text-amber-400';
             } else {
                 nyqEl.textContent = 'ALIAS (>NYQ)';
-                nyqEl.className = 'text-[10px] text-amber-400';
+                nyqEl.className = 'text-[10px] text-right text-amber-400';
             }
         }
 
@@ -1777,7 +1772,7 @@
 
         el.velocityInput.addEventListener('input', e => {
             const val = parseFloat(e.target.value);
-            if (!isNaN(val) && val > 0) {
+            if (Number.isFinite(val) && val > 0) {
                 state.velocity = val;
                 state.customVelocity = val;
                 if (state.medium !== 'custom') {
@@ -1785,35 +1780,18 @@
                 } else {
                     syncCalculations();
                 }
+            } else if (e.target.value !== '') {
+                showToast('ENTER A POSITIVE PROPAGATION SPEED');
             }
         });
 
-        // Tri-directional inputs
-        el.freqInput.addEventListener('input', () => {
-            state.lastEdited = 'freq';
-            syncCalculations();
-        });
-        el.freqUnit.addEventListener('change', () => {
-            state.lastEdited = 'freq';
-            syncCalculations();
-        });
-
-        el.waveInput.addEventListener('input', () => {
-            state.lastEdited = 'wave';
-            syncCalculations();
-        });
-        el.waveUnit.addEventListener('change', () => {
-            state.lastEdited = 'wave';
-            syncCalculations();
-        });
-
-        el.periodInput.addEventListener('input', () => {
-            state.lastEdited = 'period';
-            syncCalculations();
-        });
-        el.periodUnit.addEventListener('change', () => {
-            state.lastEdited = 'period';
-            syncCalculations();
+        Object.entries(waveFields).forEach(([key, { input, unit }]) => {
+            input.addEventListener('input', () => {
+                state.lastEdited = key;
+                state.sourceValue = input.valueAsNumber * Number(unit.value);
+                syncCalculations(key);
+            });
+            unit.addEventListener('change', () => renderWaveField(key));
         });
 
         // Oscilloscope Transport Controls
@@ -1865,14 +1843,13 @@
 
         // Quick Preset Loader
         window.applyFreqPreset = function(val, unitMult, mediumKey) {
-            setMedium(mediumKey);
             el.freqUnit.value = unitMult;
-            el.freqInput.value = val;
             state.lastEdited = 'freq';
 
             // Auto-select appropriate wavelength and period units for clean display
             const fHz = val * parseFloat(unitMult);
-            const lambda = state.velocity / fHz;
+            state.sourceValue = fHz;
+            const lambda = getMediumVelocity(mediumKey) / fHz;
             const period = 1 / fHz;
 
             if (lambda >= 1000) el.waveUnit.value = '1000';
@@ -1886,7 +1863,7 @@
             else if (period >= 1e-9) el.periodUnit.value = '1e-9';
             else el.periodUnit.value = '1e-12';
 
-            syncCalculations();
+            setMedium(mediumKey);
             showToast(`LOADED ${val} ${el.freqUnit.options[el.freqUnit.selectedIndex].text}`);
         };
 
@@ -1991,12 +1968,8 @@
                 el.periodUnit.value = scenario.periodUnit;
             }
 
-            setMedium(scenario.medium);
             state.lastEdited = 'freq';
-            const frequencyMultiplier = Number(el.freqUnit.value);
-            el.freqInput.value = frequencyHz === 0
-                ? '0'
-                : formatInputNumber(frequencyHz / frequencyMultiplier);
+            state.sourceValue = frequencyHz;
 
             if (Array.isArray(scenario.comparisonMedia)) {
                 const selectedMedia = new Set(scenario.comparisonMedia.filter(key =>
@@ -2020,8 +1993,7 @@
             if (Number.isFinite(phase)) {
                 state.phaseRad = ((phase % (Math.PI * 2)) + (Math.PI * 2)) % (Math.PI * 2);
             }
-            syncCalculations();
-            requestOscilloscopeFrame();
+            setMedium(scenario.medium);
             return true;
         }
 
@@ -2197,9 +2169,7 @@
             });
             if (Number.isFinite(sampleRate)) {
                 const nyquist = sampleRate / 2;
-                const alias = state.freqHz > 0
-                    ? Math.abs(((state.freqHz + nyquist) % sampleRate) - nyquist)
-                    : 0;
+                const alias = getAliasFrequency(state.freqHz, sampleRate);
                 rows.push(['Sampling', 'Sample rate', sampleRate, 'Hz']);
                 rows.push(['Sampling', 'Samples per cycle', state.freqHz > 0 ? sampleRate / state.freqHz : 'infinite']);
                 rows.push(['Sampling', 'Nyquist frequency', nyquist, 'Hz']);
