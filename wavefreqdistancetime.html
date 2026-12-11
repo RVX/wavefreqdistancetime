@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INSTRUMENT // Acoustic &amp; RF Wavelength / Period Analyzer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & IBM Plex Mono / JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['IBM Plex Mono', 'monospace'],
+                    },
+                    colors: {
+                        inst: {
+                            bg: '#0b0d10',
+                            panel: '#12161c',
+                            subpanel: '#0e1116',
+                            border: '#232a34',
+                            borderLight: '#313b49',
+                            cyan: '#38bdf8',
+                            amber: '#f59e0b',
+                            emerald: '#10b981',
+                            text: '#e2e8f0',
+                            muted: '#8b98a9',
+                            dim: '#586474'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            background-color: #120e0b !important;
+            color: #f3ebe1 !important;
+            color-scheme: dark;
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        }
+
+        main, section, header, footer, aside, article, div, table, thead, tbody, tr, th, td, button, input, select {
+            box-sizing: border-box;
+        }
+
+        input, select, button {
+            color-scheme: dark;
+        }
+
+        select option {
+            background-color: #1c1611 !important;
+            color: #f3ebe1 !important;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Precision Range Sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #231b15 !important;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 12px;
+            width: 7px;
+            border-radius: 1px;
+            background: #f97316;
+            cursor: pointer;
+            margin-top: -4px;
+            border: 1px solid #120e0b;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #362920;
+            border-radius: 1px;
+        }
+        input[type=range]::-moz-range-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #362920;
+            border-radius: 1px;
+            border: none;
+        }
+        input[type=range]::-moz-range-thumb {
+            height: 12px;
+            width: 7px;
+            border-radius: 1px;
+            background: #f97316;
+            cursor: pointer;
+            border: 1px solid #120e0b;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        /* Clean numeric inputs without spinners */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+            background-color: #120e0b !important;
+        }
+
+        /* Hairline table cell borders */
+        .inst-table th, .inst-table td {
+            border-bottom: 1px solid #362920;
+        }
+        .inst-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Ultra-slim custom scrollbar for compact viewports */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #4a382b #120e0b;
+        }
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #120e0b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4a382b;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#120e0b] text-[#f3ebe1] antialiased selection:bg-orange-500/30 selection:text-orange-200">
+        <div class="bg-[#1c1611] border border-[#f97316] text-[#f3ebe1] px-3 py-1.5 shadow-2xl flex items-center gap-2 text-[11px] font-mono">
+            <span class="w-1.5 h-1.5 bg-[#f97316] inline-block"></span>
+            <span id="toastMessage">COPIED TO CLIPBOARD</span>
+        </div>
+    </div>
+
+    <!-- 1. TOP UNIFIED TELEMETRY & MEDIUM BAR (Full-Width 100vw, Compact Single-Row on Desktop) -->
+    <header class="w-full border-b border-[#362920] bg-[#1c1611] shrink-0 z-30">
+        <div class="w-full px-2.5 sm:px-3.5 py-1.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
+            
+            <!-- Left: Instrument Badge & Title -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="px-1.5 py-0.5 bg-[#231b15] border border-[#4a382b] font-mono text-[11px] font-bold tracking-wider text-[#f97316]">
+                    SYS // λ·T·f
+                </div>
+                <h1 class="text-xs font-mono font-bold tracking-wide uppercase text-[#f3ebe1] whitespace-nowrap">
+                    WAVE PROPAGATION &amp; TRANSDUCER ANALYZER
+                </h1>
+            </div>
+
+            <!-- Center: Medium Selector Pills, Temperature Control & Velocity Input -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-1" id="mediumPresets">
+                    <button type="button" data-medium="air" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#f97316] bg-[#f97316]/15 text-[#f97316] font-semibold">AIR</button>
+                    <button type="button" data-medium="light" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">VACUUM/RF</button>
+                    <button type="button" data-medium="water" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">WATER</button>
+                    <button type="button" data-medium="seawater" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">SEAWATER</button>
+                    <button type="button" data-medium="steel" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">STEEL</button>
+                    <button type="button" data-medium="oak" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">OAK</button>
+                    <button type="button" data-medium="custom" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">CUSTOM</button>
+                </div>
+
+                <!-- Inline Air Temperature Compensation -->
+                <div id="airTempControl" class="flex items-center gap-1.5 bg-[#231b15] border border-[#362920] px-2 py-0.5">
+                    <label for="tempInput" class="text-[10px] font-mono text-[#b5a393]">TEMP</label>
+                    <input id="tempSlider" type="range" min="-20" max="50" step="0.5" value="20" class="w-16 sm:w-20">
+                    <input id="tempInput" type="number" min="-20" max="50" step="0.5" value="20" class="w-11 bg-[#120e0b] border border-[#4a382b] px-1 py-0 text-right font-mono text-[11px] text-amber-400 tabular-nums focus:outline-none focus:border-[#f97316]">
+                    <span class="text-[10px] font-mono text-[#b5a393]">°C</span>
+                </div>
+
+                <!-- Direct Velocity Input (m/s) -->
+                <div class="flex items-center gap-1.5 bg-[#231b15] border border-[#362920] px-2 py-0.5">
+                    <label for="velocityInput" class="text-[10px] font-mono text-[#b5a393]">v=</label>
+                    <input id="velocityInput" type="number" step="any" min="0.0001" value="343.21" class="w-24 bg-[#120e0b] border border-[#4a382b] px-1.5 py-0 text-right font-mono text-[11px] font-semibold text-amber-400 tabular-nums focus:outline-none focus:border-[#f97316]">
+                    <span class="text-[10px] font-mono text-[#b5a393]">m/s</span>
+                </div>
+            </div>
+
+            <!-- Right: Live Velocity Readout & Quick Frequency Presets -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Quick Presets -->
+                <div class="flex items-center gap-1 font-mono text-[10px]">
+                    <button type="button" onclick="applyFreqPreset(1, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">1Hz</button>
+                    <button type="button" onclick="applyFreqPreset(20, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">20Hz</button>
+                    <button type="button" onclick="applyFreqPreset(40, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">40Hz</button>
+                    <button type="button" onclick="applyFreqPreset(100, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">100Hz</button>
+                    <button type="button" onclick="applyFreqPreset(1, '1e3', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">1kHz</button>
+                    <button type="button" onclick="applyFreqPreset(10, '1e3', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">10kHz</button>
+                    <button type="button" onclick="applyFreqPreset(2.4, '1e9', 'light')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-amber-400 text-amber-300">2.4GHz</button>
+                </div>
+
+                <!-- Live Velocity Readout -->
+                <div class="hidden sm:flex items-center gap-1.5 bg-[#231b15] border border-[#362920] px-2 py-0.5 font-mono text-[11px] tabular-nums">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#e06d53]"></span>
+                    <span id="headerVelocityMs" class="text-amber-400 font-semibold">343.21 m/s</span>
+                    <span class="text-[#4a382b]">|</span>
+                    <span id="headerVelocityKmh" class="text-[#b5a393]">1,235.6 km/h</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. MAIN FULL-WIDTH 3-COLUMN ZERO-SCROLL WORKSPACE (1 col mobile, 2 cols tablet md, 3 cols desktop lg) -->
+    <main class="w-full flex-1 min-h-0 p-2 sm:p-2.5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+
+        <!-- =====================================================================
+             COLUMN 1: TRI-DIRECTIONAL CONVERTER (CH-A, CH-B, CH-C) & DSP TELEMETRY
+             ===================================================================== -->
+        <section class="flex flex-col gap-2 min-h-0 justify-between">
+            
+            <!-- Stacked Input Modules -->
+            <div class="flex flex-col gap-2">
+                <!-- CHANNEL A: FREQUENCY (f) -->
+                <div class="bg-[#1c1611] border border-[#362920] p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 bg-[#f97316]"></span>
+                            <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">CH-A // FREQUENCY (f)</span>
+                        </div>
+                        <button type="button" onclick="copyField('freq')" class="text-[10px] font-mono text-[#b5a393] hover:text-[#f97316] border border-[#362920] hover:border-[#f97316] px-1.5 py-0 transition-colors">
+                            COPY
+                        </button>
+                    </div>
+
+                    <div class="flex items-stretch gap-1.5">
+                        <input id="freqInput" type="number" step="any" min="0" value="1" aria-label="Frequency value"
+                            class="w-full bg-[#120e0b] border border-[#4a382b] focus:border-[#f97316] px-2.5 py-1.5 font-mono text-xl font-bold text-[#f97316] tabular-nums focus:outline-none">
+                        <select id="freqUnit" aria-label="Frequency unit"
+                            class="bg-[#231b15] border border-[#4a382b] focus:border-[#f97316] px-2 font-mono text-xs font-semibold text-[#f3ebe1] focus:outline-none cursor-pointer">
+                            <option value="1" selected>Hz</option>
+                            <option value="1e3">kHz</option>
+                            <option value="1e6">MHz</option>
+                            <option value="1e9">GHz</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-1.5 pt-1.5 border-t border-[#362920] flex items-center justify-between font-mono text-[10px] tabular-nums">
+                        <div>
+                            <span class="text-[#7d6b5d]">BASE: </span>
+                            <span id="baseHzReadout" class="text-[#f3ebe1] font-medium">1.000 Hz</span>
+                        </div>
+                        <div>
+                            <span class="text-[#7d6b5d]">ω = 2πf: </span>
+                            <span id="angularFreqReadout" class="text-[#f3ebe1] font-medium">6.283 rad/s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHANNEL B: WAVELENGTH (λ) -->
+                <div class="bg-[#1c1611] border border-[#362920] p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 bg-amber-400"></span>
+                            <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">CH-B // WAVELENGTH (λ = v/f)</span>
+                        </div>
+                        <button type="button" onclick="copyField('wave')" class="text-[10px] font-mono text-[#b5a393] hover:text-amber-400 border border-[#362920] hover:border-amber-400 px-1.5 py-0 transition-colors">
+                            COPY
+                        </button>
+                    </div>
+
+                    <div class="flex items-stretch gap-1.5">
+                        <input id="waveInput" type="number" step="any" min="0" value="343.21" aria-label="Wavelength value"
+                            class="w-full bg-[#120e0b] border border-[#4a382b] focus:border-amber-400 px-2.5 py-1.5 font-mono text-xl font-bold text-amber-400 tabular-nums focus:outline-none">
+                        <select id="waveUnit" aria-label="Wavelength unit"
+                            class="bg-[#231b15] border border-[#4a382b] focus:border-amber-400 px-2 font-mono text-xs font-semibold text-[#f3ebe1] focus:outline-none cursor-pointer">
+                            <option value="1" selected>m</option>
+                            <option value="0.01">cm</option>
+                            <option value="0.001">mm</option>
+                            <option value="1000">km</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-1.5 pt-1.5 border-t border-[#362920] flex items-center justify-between font-mono text-[10px] tabular-nums">
+                        <div>
+                            <span class="text-[#7d6b5d]">METRIC: </span>
+                            <span id="metricAutoReadout" class="text-[#f3ebe1] font-medium">343.210 m</span>
+                        </div>
+                        <div>
+                            <span class="text-[#7d6b5d]">IMPERIAL: </span>
+                            <span id="imperialReadout" class="text-[#f3ebe1] font-medium">1,126.02 ft</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CHANNEL C: CYCLE PERIOD / TIME (T) -->
+                <div class="bg-[#1c1611] border border-[#362920] p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 bg-[#e06d53]"></span>
+                            <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">CH-C // CYCLE PERIOD (T = 1/f)</span>
+                        </div>
+                        <button type="button" onclick="copyField('period')" class="text-[10px] font-mono text-[#b5a393] hover:text-[#e06d53] border border-[#362920] hover:border-[#e06d53] px-1.5 py-0 transition-colors">
+                            COPY
+                        </button>
+                    </div>
+
+                    <div class="flex items-stretch gap-1.5">
+                        <input id="periodInput" type="number" step="any" min="0" value="1" aria-label="Cycle Period value"
+                            class="w-full bg-[#120e0b] border border-[#4a382b] focus:border-[#e06d53] px-2.5 py-1.5 font-mono text-xl font-bold text-[#e06d53] tabular-nums focus:outline-none">
+                        <select id="periodUnit" aria-label="Cycle Period unit"
+                            class="bg-[#231b15] border border-[#4a382b] focus:border-[#e06d53] px-2 font-mono text-xs font-semibold text-[#f3ebe1] focus:outline-none cursor-pointer">
+                            <option value="1" selected>s</option>
+                            <option value="1e-3">ms</option>
+                            <option value="1e-6">µs</option>
+                            <option value="1e-9">ns</option>
+                            <option value="1e-12">ps</option>
+                        </select>
+                    </div>
+
+                    <div class="mt-1.5 pt-1.5 border-t border-[#362920] flex items-center justify-between font-mono text-[10px] tabular-nums">
+                        <div>
+                            <span class="text-[#7d6b5d]">AUTO: </span>
+                            <span id="periodAutoReadout" class="text-[#f3ebe1] font-medium">1.000 s</span>
+                        </div>
+                        <div>
+                            <span class="text-[#7d6b5d]">EXACT: </span>
+                            <span id="periodExactSecReadout" class="text-[#f3ebe1] font-medium">1.000000 s</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compact Bottom Sub-Card: Spectrum Band & DSP Telemetry -->
+            <div class="bg-[#1c1611] border border-[#362920] p-2.5 flex-1 flex flex-col justify-between min-h-0">
+                <div>
+                    <div class="flex items-center justify-between border-b border-[#362920] pb-1 mb-1.5">
+                        <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">SPECTRUM BAND &amp; DSP TELEMETRY</span>
+                        <span id="wavenumberReadout" class="text-[10px] font-mono text-amber-400 tabular-nums">k = 0.01831 rad/m</span>
+                    </div>
+
+                    <div class="bg-[#231b15] border border-[#362920] px-2 py-1.5 mb-2">
+                        <div class="flex items-center justify-between">
+                            <span id="regimeTitle" class="font-mono text-[11px] font-semibold text-[#f97316]">Infrasound / Sub-Audio (&lt; 20 Hz)</span>
+                            <span id="bandClassificationBadge" class="text-[9px] font-mono px-1.5 py-0 bg-[#120e0b] border border-[#362920] text-[#f3ebe1]">INFRASOUND</span>
+                        </div>
+                        <p id="regimeDetail" class="text-[10px] text-[#b5a393] mt-0.5 line-clamp-2 leading-snug">
+                            Below nominal human auditory threshold (20 Hz). Perceived as tactile pressure oscillation; requires high diaphragm excursion.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- DSP Sample Rates Table -->
+                <div class="border border-[#362920] bg-[#231b15]">
+                    <div class="px-2 py-1 bg-[#120e0b] border-b border-[#362920] grid grid-cols-3 text-[9px] font-mono text-[#b5a393] uppercase">
+                        <span>SAMPLE RATE (Fs)</span>
+                        <span class="text-right">SAMPLES / CYCLE</span>
+                        <span class="text-right">NYQUIST</span>
+                    </div>
+                    <div class="divide-y divide-[#362920] font-mono text-[10px] tabular-nums">
+                        <div class="px-2 py-1 grid grid-cols-3 items-center">
+                            <span class="text-[#f3ebe1]">44.1 kHz <span class="text-[9px] text-[#7d6b5d]">CD</span></span>
+                            <span id="spc441" class="text-[#f3ebe1] font-semibold text-right">44,100.0</span>
+                            <span id="nyq441" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;22.05k)</span>
+                        </div>
+                        <div class="px-2 py-1 grid grid-cols-3 items-center">
+                            <span class="text-[#f3ebe1]">48.0 kHz <span class="text-[9px] text-[#7d6b5d]">PRO</span></span>
+                            <span id="spc480" class="text-[#f3ebe1] font-semibold text-right">48,000.0</span>
+                            <span id="nyq480" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;24.00k)</span>
+                        </div>
+                        <div class="px-2 py-1 grid grid-cols-3 items-center">
+                            <span class="text-[#f3ebe1]">96.0 kHz <span class="text-[9px] text-[#7d6b5d]">HI-RES</span></span>
+                            <span id="spc960" class="text-[#f3ebe1] font-semibold text-right">96,000.0</span>
+                            <span id="nyq960" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;48.00k)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             COLUMN 2: SYNCHRONIZED TRANSDUCER & WAVE OSCILLOSCOPE
+             ===================================================================== -->
+        <section class="bg-[#1c1611] border border-[#362920] p-2.5 flex flex-col justify-between min-h-[340px] lg:min-h-0">
+            <!-- Oscilloscope Header -->
+            <div class="flex items-center justify-between border-b border-[#362920] pb-1.5 mb-2 shrink-0">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 bg-[#f97316]"></span>
+                    <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">SYNCHRONIZED TRANSDUCER &amp; WAVE SCOPE</span>
+                </div>
+                <span id="mediumNoteText" class="text-[10px] font-mono text-[#b5a393] truncate max-w-[180px]" title="Dry air acoustic propagation">AIR @ 20°C</span>
+            </div>
+
+            <!-- Live Phase & Stroke Telemetry Strip -->
+            <div class="grid grid-cols-3 gap-1.5 mb-2 font-mono text-[10px] tabular-nums shrink-0">
+                <div class="bg-[#231b15] border border-[#362920] px-2 py-1">
+                    <span class="text-[#7d6b5d] block text-[9px]">PHASE ANGLE</span>
+                    <span id="phaseDegReadout" class="text-[#f97316] font-bold text-xs">000°</span>
+                </div>
+                <div class="bg-[#231b15] border border-[#362920] px-2 py-1">
+                    <span class="text-[#7d6b5d] block text-[9px]">ELAPSED TIME (t)</span>
+                    <span id="elapsedTimeReadout" class="text-[#e06d53] font-bold text-xs">0.000 ms</span>
+                </div>
+                <div class="bg-[#231b15] border border-[#362920] px-2 py-1">
+                    <span class="text-[#7d6b5d] block text-[9px]">CONE VECTOR</span>
+                    <span id="strokeStateReadout" class="text-amber-400 font-semibold text-[10px] truncate block">ZERO CROSS (0)</span>
+                </div>
+            </div>
+
+            <!-- Full-Height HTML5 Split Oscilloscope Canvas -->
+            <div class="flex-1 w-full min-h-[210px] bg-[#140f0b] border border-[#362920] relative">
+                <canvas id="scopeCanvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Integrated Compact Transport & Phase Scrubber Bar -->
+            <div class="mt-2 pt-2 border-t border-[#362920] flex flex-col gap-1.5 shrink-0">
+                <div class="flex items-center justify-between gap-1.5 font-mono text-[10px]">
+                    <div class="flex items-center gap-1.5">
+                        <button id="playPauseBtn" type="button" class="px-2.5 py-1 bg-[#f97316]/15 border border-[#f97316] text-[#f97316] font-semibold hover:bg-[#f97316]/25 transition-colors">
+                            PAUSE
+                        </button>
+                        <button id="resetPhaseBtn" type="button" class="px-2 py-1 bg-[#231b15] border border-[#4a382b] text-[#f3ebe1] hover:border-[#b5a393] transition-colors">
+                            RESET 0°
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[#b5a393]">SPEED:</span>
+                        <select id="simRateSelect" aria-label="Visual simulation speed" class="bg-[#231b15] border border-[#4a382b] text-[#f3ebe1] px-1.5 py-1 focus:outline-none focus:border-[#f97316]">
+                            <option value="1">1×</option>
+                            <option value="0.25" selected>0.25×</option>
+                            <option value="0.05">0.05×</option>
+                            <option value="auto">AUTO-SYNC</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 bg-[#231b15] border border-[#362920] px-2 py-1">
+                    <label for="phaseSlider" class="text-[10px] font-mono text-[#b5a393] shrink-0">SCRUB 0°–360°:</label>
+                    <input id="phaseSlider" type="range" min="0" max="360" step="1" value="0" class="w-full">
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             COLUMN 3: SPEAKER CONE EXCURSION TIMING & FRACTIONAL WAVELENGTH MATRIX
+             ===================================================================== -->
+        <section class="md:col-span-2 lg:col-span-1 flex flex-col gap-2 min-h-0 justify-between">
+            
+            <!-- TOP HALF: TRANSDUCER / SPEAKER EXCURSION TIMING (T = 1/f) -->
+            <div class="bg-[#1c1611] border border-[#362920] p-2.5 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-[#362920] pb-1 mb-1.5">
+                        <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">TRANSDUCER EXCURSION TIMING</span>
+                        <span class="text-[10px] font-mono text-[#e06d53]">T = 1 / f</span>
+                    </div>
+
+                    <p class="text-[10px] text-[#b5a393] leading-snug mb-2">
+                        At <strong id="narrativeFreq" class="text-[#f3ebe1] font-mono">1.00 Hz</strong> (<strong id="narrativeCycles" class="text-[#f3ebe1] font-mono">1 cycle/s</strong>), one full cycle (<span class="font-mono text-[#f3ebe1]">0→+Xmax→0→-Xmax→0</span>) takes <strong id="narrativePeriod" class="text-[#e06d53] font-mono">1.000 s</strong>; a single stroke takes <strong id="narrativeHalfPeriod" class="text-[#f97316] font-mono">500.0 ms</strong>.
+                    </p>
+                </div>
+
+                <!-- Excursion Timing Table -->
+                <div class="border border-[#362920] bg-[#231b15] overflow-x-auto">
+                    <table class="w-full text-left border-collapse inst-table font-mono text-[11px] tabular-nums">
+                        <thead>
+                            <tr class="bg-[#120e0b] text-[9px] text-[#b5a393] uppercase">
+                                <th class="py-1 px-2 font-semibold">CYCLE PHASE</th>
+                                <th class="py-1 px-2 font-semibold">DURATION</th>
+                                <th class="py-1 px-2 font-semibold text-right">EXACT (s)</th>
+                                <th class="py-1 px-1.5 text-right font-semibold">CPY</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 1T (360°) -->
+                            <tr class="hover:bg-[#2c221a]">
+                                <td class="py-1 px-2">
+                                    <span class="font-semibold text-[#e06d53]">1T · 360°</span>
+                                    <span class="block text-[9px] text-[#b5a393] font-sans">Full back &amp; forth (0→+→0→-→0)</span>
+                                </td>
+                                <td id="timeFullAuto" class="py-1 px-2 font-semibold text-[#f3ebe1]">1.000 s</td>
+                                <td id="timeFullSec" class="py-1 px-2 text-right text-[#b5a393] text-[10px]">1.000000 s</td>
+                                <td class="py-1 px-1.5 text-right">
+                                    <button type="button" onclick="copyTimeFraction(1)" class="text-[9px] text-[#b5a393] hover:text-[#e06d53] border border-[#362920] px-1 py-0">CPY</button>
+                                </td>
+                            </tr>
+                            <!-- T/2 (180°) -->
+                            <tr class="hover:bg-[#2c221a]">
+                                <td class="py-1 px-2">
+                                    <span class="font-semibold text-[#f97316]">T/2 · 180°</span>
+                                    <span class="block text-[9px] text-[#b5a393] font-sans">Single stroke (-Xmax ↔ +Xmax)</span>
+                                </td>
+                                <td id="timeHalfAuto" class="py-1 px-2 font-semibold text-[#f3ebe1]">500.00 ms</td>
+                                <td id="timeHalfSec" class="py-1 px-2 text-right text-[#b5a393] text-[10px]">0.500000 s</td>
+                                <td class="py-1 px-1.5 text-right">
+                                    <button type="button" onclick="copyTimeFraction(0.5)" class="text-[9px] text-[#b5a393] hover:text-[#f97316] border border-[#362920] px-1 py-0">CPY</button>
+                                </td>
+                            </tr>
+                            <!-- T/4 (90°) -->
+                            <tr class="hover:bg-[#2c221a]">
+                                <td class="py-1 px-2">
+                                    <span class="font-semibold text-amber-400">T/4 · 90°</span>
+                                    <span class="block text-[9px] text-[#b5a393] font-sans">Rest-to-peak (0 → +Xmax)</span>
+                                </td>
+                                <td id="timeQuarterAuto" class="py-1 px-2 font-semibold text-[#f3ebe1]">250.00 ms</td>
+                                <td id="timeQuarterSec" class="py-1 px-2 text-right text-[#b5a393] text-[10px]">0.250000 s</td>
+                                <td class="py-1 px-1.5 text-right">
+                                    <button type="button" onclick="copyTimeFraction(0.25)" class="text-[9px] text-[#b5a393] hover:text-amber-400 border border-[#362920] px-1 py-0">CPY</button>
+                                </td>
+                            </tr>
+                            <!-- T/8 (45°) -->
+                            <tr class="hover:bg-[#2c221a]">
+                                <td class="py-1 px-2">
+                                    <span class="font-semibold text-[#f3ebe1]">T/8 · 45°</span>
+                                    <span class="block text-[9px] text-[#b5a393] font-sans">Eighth-cycle displacement step</span>
+                                </td>
+                                <td id="timeEighthAuto" class="py-1 px-2 font-semibold text-[#f3ebe1]">125.00 ms</td>
+                                <td id="timeEighthSec" class="py-1 px-2 text-right text-[#b5a393] text-[10px]">0.125000 s</td>
+                                <td class="py-1 px-1.5 text-right">
+                                    <button type="button" onclick="copyTimeFraction(0.125)" class="text-[9px] text-[#b5a393] hover:text-[#f3ebe1] border border-[#362920] px-1 py-0">CPY</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- BOTTOM HALF: FRACTIONAL WAVELENGTH MATRIX (1λ to λ/10) -->
+            <div class="bg-[#1c1611] border border-[#362920] p-2.5 flex-1 flex flex-col justify-between min-h-0">
+                <div class="flex items-center justify-between border-b border-[#362920] pb-1 mb-1.5">
+                    <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">FRACTIONAL WAVELENGTH MATRIX</span>
+                    <span class="text-[10px] font-mono text-amber-400">1λ → λ/10</span>
+                </div>
+
+                <div class="border border-[#362920] bg-[#231b15] overflow-x-auto flex-1 flex flex-col justify-center">
+                    <table class="w-full text-left border-collapse inst-table font-mono text-[10px] tabular-nums">
+                        <thead>
+                            <tr class="bg-[#120e0b] text-[9px] text-[#b5a393] uppercase">
+                                <th class="py-1 px-2 font-semibold">FRAC</th>
+                                <th class="py-1 px-1.5 font-semibold text-right">METERS (m)</th>
+                                <th class="py-1 px-1.5 font-semibold text-right">CM</th>
+                                <th class="py-1 px-1.5 font-semibold text-right">MM</th>
+                                <th class="py-1 px-1.5 font-semibold text-right">IMPERIAL</th>
+                                <th class="py-1 px-1.5 font-semibold text-right">CPY</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fractionTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * Acoustic, Physics & RF Engineering Measurement Instrument
+         * Synchronizes Frequency (f), Wavelength (λ), and Cycle Period (T)
+         * and drives the real-time Transducer Excursion & Wave Phase Canvas Oscilloscope.
+         */
+
+        const MEDIA = {
+            air: {
+                velocity: 343.21,
+                shortNote: 'AIR (c = 331.3√(1+T/273.15))'
+            },
+            light: {
+                velocity: 299792458,
+                shortNote: 'VACUUM / RF (c = 299,792,458 m/s)'
+            },
+            water: {
+                velocity: 1481,
+                shortNote: 'FRESH WATER @ 20°C (1,481 m/s)'
+            },
+            seawater: {
+                velocity: 1500,
+                shortNote: 'SEAWATER SONAR REF (1,500 m/s)'
+            },
+            steel: {
+                velocity: 5960,
+                shortNote: 'CARBON STEEL (5,960 m/s)'
+            },
+            oak: {
+                velocity: 3850,
+                shortNote: 'OAK TIMBER GRAIN (3,850 m/s)'
+            },
+            custom: {
+                velocity: 343.21,
+                shortNote: 'CUSTOM VELOCITY (m/s)'
+            }
+        };
+
+        const FRACTION_ROWS = [
+            { mult: 1.0,   label: '1 λ',    title: 'Full Wavelength (1 Cycle)' },
+            { mult: 0.5,   label: 'λ / 2',  title: 'Half-Wave Dipole / Room Axial Mode' },
+            { mult: 0.25,  label: 'λ / 4',  title: 'Quarter-Wave Monopole / Boundary Null' },
+            { mult: 0.2,   label: 'λ / 5',  title: 'Fifth-Wave Acoustic Spacing' },
+            { mult: 0.125, label: 'λ / 8',  title: 'Eighth-Wave Phase Alignment Limit' },
+            { mult: 0.1,   label: 'λ / 10', title: 'Lumped-Element / Point-Source Limit' }
+        ];
+
+        // Core Instrument State (Default: 1 Hz in Air at 20°C -> T = 1.000 s, λ = 343.21 m)
+        const state = {
+            medium: 'air',
+            tempC: 20,
+            velocity: 343.21,      // m/s
+            freqHz: 1.0,           // Hz
+            wavelengthM: 343.21,   // m
+            periodS: 1.0,          // s
+            lastEdited: 'freq',    // 'freq' | 'wave' | 'period'
+            isPlaying: true,
+            phaseRad: 0,           // 0 to 2π radians
+            simSpeedMode: '0.25',  // '1' | '0.25' | '0.05' | 'auto'
+            lastFrameTime: null
+        };
+
+        // Cached DOM References
+        const el = {
+            headerVelocityMs: document.getElementById('headerVelocityMs'),
+            headerVelocityKmh: document.getElementById('headerVelocityKmh'),
+            mediumButtons: document.querySelectorAll('.medium-btn'),
+            airTempControl: document.getElementById('airTempControl'),
+            mediumNoteText: document.getElementById('mediumNoteText'),
+            tempSlider: document.getElementById('tempSlider'),
+            tempInput: document.getElementById('tempInput'),
+            velocityInput: document.getElementById('velocityInput'),
+
+            freqInput: document.getElementById('freqInput'),
+            freqUnit: document.getElementById('freqUnit'),
+            baseHzReadout: document.getElementById('baseHzReadout'),
+            angularFreqReadout: document.getElementById('angularFreqReadout'),
+
+            waveInput: document.getElementById('waveInput'),
+            waveUnit: document.getElementById('waveUnit'),
+            metricAutoReadout: document.getElementById('metricAutoReadout'),
+            imperialReadout: document.getElementById('imperialReadout'),
+
+            periodInput: document.getElementById('periodInput'),
+            periodUnit: document.getElementById('periodUnit'),
+            periodAutoReadout: document.getElementById('periodAutoReadout'),
+            periodExactSecReadout: document.getElementById('periodExactSecReadout'),
+
+            bandClassificationBadge: document.getElementById('bandClassificationBadge'),
+            narrativeFreq: document.getElementById('narrativeFreq'),
+            narrativeCycles: document.getElementById('narrativeCycles'),
+            narrativePeriod: document.getElementById('narrativePeriod'),
+            narrativeHalfPeriod: document.getElementById('narrativeHalfPeriod'),
+
+            timeFullAuto: document.getElementById('timeFullAuto'),
+            timeFullSec: document.getElementById('timeFullSec'),
+            timeHalfAuto: document.getElementById('timeHalfAuto'),
+            timeHalfSec: document.getElementById('timeHalfSec'),
+            timeQuarterAuto: document.getElementById('timeQuarterAuto'),
+            timeQuarterSec: document.getElementById('timeQuarterSec'),
+            timeEighthAuto: document.getElementById('timeEighthAuto'),
+            timeEighthSec: document.getElementById('timeEighthSec'),
+
+            playPauseBtn: document.getElementById('playPauseBtn'),
+            resetPhaseBtn: document.getElementById('resetPhaseBtn'),
+            simRateSelect: document.getElementById('simRateSelect'),
+            phaseSlider: document.getElementById('phaseSlider'),
+            phaseDegReadout: document.getElementById('phaseDegReadout'),
+            elapsedTimeReadout: document.getElementById('elapsedTimeReadout'),
+            strokeStateReadout: document.getElementById('strokeStateReadout'),
+
+            fractionTableBody: document.getElementById('fractionTableBody'),
+            regimeTitle: document.getElementById('regimeTitle'),
+            regimeDetail: document.getElementById('regimeDetail'),
+            spc441: document.getElementById('spc441'),
+            nyq441: document.getElementById('nyq441'),
+            spc480: document.getElementById('spc480'),
+            nyq480: document.getElementById('nyq480'),
+            spc960: document.getElementById('spc960'),
+            nyq960: document.getElementById('nyq960'),
+            wavenumberReadout: document.getElementById('wavenumberReadout'),
+
+            scopeCanvas: document.getElementById('scopeCanvas'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage')
+        };
+
+        // Calculate speed of sound in air at temperature T (°C)
+        function calcAirVelocity(tempC) {
+            const safeT = Math.max(-273.15, tempC);
+            return 331.3 * Math.sqrt(1 + safeT / 273.15);
+        }
+
+        // Clean number formatter for input boxes
+        function formatInputNumber(val) {
+            if (!isFinite(val) || val <= 0) return '';
+            if (val >= 10000) return parseFloat(val.toFixed(2));
+            if (val >= 100) return parseFloat(val.toFixed(4));
+            if (val >= 1) return parseFloat(val.toFixed(6));
+            return parseFloat(val.toPrecision(6));
+        }
+
+        // Auto-scaled time formatter (s, ms, µs, ns, ps)
+        function formatTimeAuto(seconds) {
+            if (!isFinite(seconds) || seconds <= 0) return '0 s';
+            if (seconds >= 1) return `${seconds.toFixed(seconds >= 100 ? 2 : 3)} s`;
+            if (seconds >= 1e-3) return `${(seconds * 1e3).toFixed(3)} ms`;
+            if (seconds >= 1e-6) return `${(seconds * 1e6).toFixed(3)} µs`;
+            if (seconds >= 1e-9) return `${(seconds * 1e9).toFixed(3)} ns`;
+            return `${(seconds * 1e12).toFixed(2)} ps`;
+        }
+
+        // Exact seconds formatter
+        function formatExactSeconds(seconds) {
+            if (!isFinite(seconds) || seconds <= 0) return '0.000000 s';
+            if (seconds >= 0.001) return `${seconds.toFixed(6)} s`;
+            return `${seconds.toExponential(5)} s`;
+        }
+
+        // Auto-scaled metric distance formatter
+        function formatMetricAuto(meters) {
+            if (!isFinite(meters) || meters <= 0) return '0 m';
+            if (meters >= 1000) return `${(meters / 1000).toFixed(meters >= 100000 ? 1 : 3)} km`;
+            if (meters >= 1) return `${meters.toFixed(meters >= 100 ? 2 : 3)} m`;
+            if (meters >= 0.01) return `${(meters * 100).toFixed(2)} cm`;
+            if (meters >= 0.001) return `${(meters * 1000).toFixed(2)} mm`;
+            if (meters >= 1e-6) return `${(meters * 1e6).toFixed(1)} µm`;
+            return `${(meters * 1e9).toFixed(1)} nm`;
+        }
+
+        // Imperial distance formatter (mi, ft, in)
+        function formatImperial(meters) {
+            if (!isFinite(meters) || meters <= 0) return '0 in';
+            const inches = meters * 39.3700787;
+            const feet = meters * 3.2808399;
+            const miles = meters / 1609.344;
+            if (miles >= 1) return `${miles.toFixed(2)} mi`;
+            if (feet >= 3) return `${feet.toLocaleString('en-US', { maximumFractionDigits: 2 })} ft`;
+            if (inches >= 0.1) return `${inches.toFixed(2)} in`;
+            return `${(inches * 1000).toFixed(1)} mil`;
+        }
+
+        // Frequency auto-unit formatter
+        function formatFreqAuto(hz) {
+            if (!isFinite(hz) || hz <= 0) return '0 Hz';
+            if (hz >= 1e9) return `${(hz / 1e9).toFixed(3)} GHz`;
+            if (hz >= 1e6) return `${(hz / 1e6).toFixed(3)} MHz`;
+            if (hz >= 1e3) return `${(hz / 1e3).toFixed(3)} kHz`;
+            return `${hz.toFixed(hz >= 100 ? 1 : 2)} Hz`;
+        }
+
+        // Medium Selector Handler
+        function setMedium(mediumKey) {
+            state.medium = mediumKey;
+            el.mediumButtons.forEach(btn => {
+                const active = btn.dataset.medium === mediumKey;
+                btn.className = active
+                    ? 'medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#f97316] bg-[#f97316]/15 text-[#f97316] font-semibold'
+                    : 'medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]';
+            });
+
+            if (mediumKey === 'air') {
+                el.airTempControl.classList.remove('hidden');
+                el.mediumNoteText.textContent = `AIR @ ${state.tempC}°C`;
+                state.velocity = calcAirVelocity(state.tempC);
+            } else {
+                el.airTempControl.classList.add('hidden');
+                el.mediumNoteText.textContent = MEDIA[mediumKey].shortNote;
+                if (mediumKey !== 'custom') {
+                    state.velocity = MEDIA[mediumKey].velocity;
+                }
+            }
+
+            el.velocityInput.value = Number(state.velocity.toFixed(4));
+            syncCalculations();
+        }
+
+        // Tri-Directional Synchronized Calculation Engine
+        function syncCalculations() {
+            const v = state.velocity;
+            const freqMult = parseFloat(el.freqUnit.value);
+            const waveMult = parseFloat(el.waveUnit.value);
+            const periodMult = parseFloat(el.periodUnit.value);
+
+            if (state.lastEdited === 'freq') {
+                const rawF = parseFloat(el.freqInput.value);
+                if (!isNaN(rawF) && rawF > 0) {
+                    state.freqHz = rawF * freqMult;
+                    state.wavelengthM = v / state.freqHz;
+                    state.periodS = 1 / state.freqHz;
+                    el.waveInput.value = formatInputNumber(state.wavelengthM / waveMult);
+                    el.periodInput.value = formatInputNumber(state.periodS / periodMult);
+                } else {
+                    state.freqHz = 0;
+                    state.wavelengthM = 0;
+                    state.periodS = 0;
+                }
+            } else if (state.lastEdited === 'wave') {
+                const rawW = parseFloat(el.waveInput.value);
+                if (!isNaN(rawW) && rawW > 0) {
+                    state.wavelengthM = rawW * waveMult;
+                    state.freqHz = v / state.wavelengthM;
+                    state.periodS = 1 / state.freqHz;
+                    el.freqInput.value = formatInputNumber(state.freqHz / freqMult);
+                    el.periodInput.value = formatInputNumber(state.periodS / periodMult);
+                } else {
+                    state.freqHz = 0;
+                    state.wavelengthM = 0;
+                    state.periodS = 0;
+                }
+            } else if (state.lastEdited === 'period') {
+                const rawT = parseFloat(el.periodInput.value);
+                if (!isNaN(rawT) && rawT > 0) {
+                    state.periodS = rawT * periodMult;
+                    state.freqHz = 1 / state.periodS;
+                    state.wavelengthM = v / state.freqHz;
+                    el.freqInput.value = formatInputNumber(state.freqHz / freqMult);
+                    el.waveInput.value = formatInputNumber(state.wavelengthM / waveMult);
+                } else {
+                    state.freqHz = 0;
+                    state.wavelengthM = 0;
+                    state.periodS = 0;
+                }
+            }
+
+            updateAllTelemetry();
+        }
+
+        // Update all numeric readouts, tables, and classifications
+        function updateAllTelemetry() {
+            const v = state.velocity;
+            const f = state.freqHz;
+            const lambda = state.wavelengthM;
+            const T = state.periodS;
+
+            // Header Velocity
+            const vKmh = v * 3.6;
+            el.headerVelocityMs.textContent = `${v >= 10000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2)} m/s`;
+            el.headerVelocityKmh.textContent = `${vKmh >= 10000 ? Math.round(vKmh).toLocaleString('en-US') : vKmh.toFixed(1)} km/h`;
+
+            // CH-A Secondary
+            el.baseHzReadout.textContent = f > 0 ? `${f >= 10000 ? f.toExponential(3) : f.toFixed(3)} Hz` : '0 Hz';
+            const omega = 2 * Math.PI * f;
+            el.angularFreqReadout.textContent = omega > 0 ? `${omega >= 10000 ? omega.toExponential(3) : omega.toFixed(3)} rad/s` : '0 rad/s';
+
+            // CH-B Secondary
+            el.metricAutoReadout.textContent = formatMetricAuto(lambda);
+            el.imperialReadout.textContent = formatImperial(lambda);
+
+            // CH-C Secondary
+            el.periodAutoReadout.textContent = formatTimeAuto(T);
+            el.periodExactSecReadout.textContent = formatExactSeconds(T);
+
+            // Module 3: Transducer Excursion Timing Narrative & Matrix
+            el.narrativeFreq.textContent = formatFreqAuto(f);
+            el.narrativeCycles.textContent = f >= 1000 ? `${f.toLocaleString('en-US', { maximumFractionDigits: 1 })} cycles/sec` : `${f.toFixed(2)} cycle${f === 1 ? '' : 's'}/sec`;
+            el.narrativePeriod.textContent = formatTimeAuto(T);
+            el.narrativeHalfPeriod.textContent = formatTimeAuto(T * 0.5);
+
+            el.timeFullAuto.textContent = formatTimeAuto(T);
+            el.timeFullSec.textContent = formatExactSeconds(T);
+
+            el.timeHalfAuto.textContent = formatTimeAuto(T * 0.5);
+            el.timeHalfSec.textContent = formatExactSeconds(T * 0.5);
+
+            el.timeQuarterAuto.textContent = formatTimeAuto(T * 0.25);
+            el.timeQuarterSec.textContent = formatExactSeconds(T * 0.25);
+
+            el.timeEighthAuto.textContent = formatTimeAuto(T * 0.125);
+            el.timeEighthSec.textContent = formatExactSeconds(T * 0.125);
+
+            // Module 4: Spatial Fractional Wavelength Matrix
+            renderFractionTable(lambda);
+
+            // Module 5: Spectrum Classification & DSP Sample Rate Telemetry
+            updateSpectrumAndDsp(f, lambda);
+            updatePhaseReadout();
+        }
+
+        function renderFractionTable(lambda) {
+            let html = '';
+            FRACTION_ROWS.forEach(row => {
+                const m = lambda * row.mult;
+                const cm = m * 100;
+                const mm = m * 1000;
+                const mStr = m > 0 ? (m >= 100 ? m.toFixed(2) : m >= 0.01 ? m.toFixed(3) : m.toExponential(2)) : '0';
+                const cmStr = cm > 0 ? (cm >= 100 ? cm.toFixed(1) : cm >= 0.1 ? cm.toFixed(2) : cm.toExponential(2)) : '0';
+                const mmStr = mm > 0 ? (mm >= 100 ? mm.toFixed(1) : mm >= 1 ? mm.toFixed(1) : mm.toExponential(2)) : '0';
+                const impStr = formatImperial(m);
+
+                html += `
+                    <tr class="hover:bg-[#2c221a]" title="${row.title}">
+                        <td class="py-1 px-2 font-semibold text-[#f97316]">${row.label}</td>
+                        <td class="py-1 px-1.5 text-right text-[#f3ebe1] font-medium">${mStr}</td>
+                        <td class="py-1 px-1.5 text-right text-[#b5a393]">${cmStr}</td>
+                        <td class="py-1 px-1.5 text-right text-[#b5a393]">${mmStr}</td>
+                        <td class="py-1 px-1.5 text-right text-amber-400/90">${impStr}</td>
+                        <td class="py-1 px-1.5 text-right">
+                            <button type="button" onclick="copyText('${formatMetricAuto(m)}')" class="text-[9px] text-[#b5a393] hover:text-[#f97316] border border-[#362920] px-1 py-0">CPY</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            el.fractionTableBody.innerHTML = html;
+        }
+
+        function updateSpectrumAndDsp(f, lambda) {
+            // Wavenumber k = 2π / λ
+            const k = lambda > 0 ? (2 * Math.PI) / lambda : 0;
+            el.wavenumberReadout.textContent = k > 0 ? `k = ${k >= 1000 ? k.toExponential(2) : k.toFixed(4)} rad/m` : 'k = 0 rad/m';
+
+            // Band classification
+            let bandShort = 'N/A';
+            let title = 'Zero Frequency (DC)';
+            let detail = 'Static pressure or DC offset with infinite period and wavelength.';
+
+            if (f > 0 && f < 20) {
+                bandShort = 'INFRASOUND';
+                title = 'Infrasound / Sub-Audio (< 20 Hz)';
+                detail = 'Below nominal human hearing floor (20 Hz). Perceived as physical pressure pulsation; requires extreme diaphragm excursion.';
+            } else if (f >= 20 && f < 60) {
+                bandShort = 'SUB-BASS';
+                title = 'Acoustic Sub-Bass (20 – 60 Hz)';
+                detail = 'Lowest audible octave. Long wavelengths dominate room axial modes and require high-displacement subwoofer transducers.';
+            } else if (f >= 60 && f < 250) {
+                bandShort = 'BASS';
+                title = 'Acoustic Bass & Upper Bass (60 – 250 Hz)';
+                detail = 'Fundamental punch of kick drums and bass instruments. Boundary reflections (λ/4) cause strong comb filtering.';
+            } else if (f >= 250 && f < 2000) {
+                bandShort = 'MIDRANGE';
+                title = 'Acoustic Midrange (250 Hz – 2 kHz)';
+                detail = 'Primary vocal intelligibility region. Wavelengths transition from room-scale to transducer-baffle-scale diffraction.';
+            } else if (f >= 2000 && f <= 20000) {
+                bandShort = 'TREBLE';
+                title = 'Upper Midrange & High Audio (2 – 20 kHz)';
+                detail = 'Harmonic air and transient definition. Short wavelengths (1.7 cm – 17 cm in air) become highly directional.';
+            } else if (f > 20000 && f < 3e5) {
+                bandShort = 'ULTRASOUND';
+                title = 'Ultrasonic / VLF-LF Radio Band';
+                detail = 'Above human auditory limits (20 kHz). Used in ultrasonic NDT, sonar, rangefinding, and low-frequency RF navigation.';
+            } else if (f >= 3e5 && f < 3e7) {
+                bandShort = 'MF / HF RF';
+                title = 'MF / HF Radio Spectrum (300 kHz – 30 MHz)';
+                detail = 'AM broadcast and ionospheric skywave bands. Quarter-wave antennas span meters to hundreds of meters.';
+            } else if (f >= 3e7 && f < 3e8) {
+                bandShort = 'VHF RF';
+                title = 'VHF Spectrum (30 – 300 MHz)';
+                detail = 'FM radio, aviation, and marine comms. Wavelengths span 1 m to 10 m in free space.';
+            } else if (f >= 3e8 && f < 3e9) {
+                bandShort = 'UHF RF';
+                title = 'UHF Spectrum (300 MHz – 3 GHz)';
+                detail = 'LoRa ISM (868/915 MHz), cellular, GPS, and 2.4 GHz Wi-Fi. Quarter-wave antennas are compact (3 cm – 25 cm).';
+            } else if (f >= 3e9) {
+                bandShort = 'MICROWAVE';
+                title = 'SHF / EHF Microwave & mmWave (> 3 GHz)';
+                detail = '5 GHz Wi-Fi, radar, satellite, and 5G mmWave. Wavelengths range from centimeters down to sub-millimeter.';
+            }
+
+            el.bandClassificationBadge.textContent = bandShort;
+            el.regimeTitle.textContent = title;
+            el.regimeDetail.textContent = detail;
+
+            // DSP Sample Rate Telemetry
+            updateSampleRateRow(f, 44100, el.spc441, el.nyq441);
+            updateSampleRateRow(f, 48000, el.spc480, el.nyq480);
+            updateSampleRateRow(f, 96000, el.spc960, el.nyq960);
+        }
+
+        function updateSampleRateRow(f, fs, spcEl, nyqEl) {
+            if (f <= 0) {
+                spcEl.textContent = '∞';
+                nyqEl.textContent = 'DC';
+                nyqEl.className = 'text-[10px] text-[#b5a393]';
+                return;
+            }
+            const samplesPerCycle = fs / f;
+            const nyquist = fs / 2;
+            spcEl.textContent = samplesPerCycle >= 1000
+                ? samplesPerCycle.toLocaleString('en-US', { maximumFractionDigits: 1 })
+                : samplesPerCycle >= 1
+                    ? samplesPerCycle.toFixed(2)
+                    : samplesPerCycle.toFixed(4);
+
+            if (f < nyquist) {
+                nyqEl.textContent = `PASS (<${(nyquist / 1000).toFixed(2)}k)`;
+                nyqEl.className = 'text-[10px] text-[#e06d53]';
+            } else {
+                nyqEl.textContent = 'ALIAS (>NYQ)';
+                nyqEl.className = 'text-[10px] text-amber-400';
+            }
+        }
+
+        // Update live phase angle, elapsed time t within T, and stroke direction
+        function updatePhaseReadout() {
+            const normPhase = ((state.phaseRad % (Math.PI * 2)) + (Math.PI * 2)) % (Math.PI * 2);
+            const deg = Math.round((normPhase / (Math.PI * 2)) * 360) % 360;
+            el.phaseDegReadout.textContent = `${String(deg).padStart(3, '0')}°`;
+            el.phaseSlider.value = deg;
+
+            const elapsedSec = (normPhase / (Math.PI * 2)) * state.periodS;
+            el.elapsedTimeReadout.textContent = formatTimeAuto(elapsedSec);
+
+            // Determine mechanical stroke direction
+            if (deg === 0 || deg === 180) {
+                el.strokeStateReadout.textContent = 'ZERO CROSS (0)';
+                el.strokeStateReadout.className = 'text-[#f3ebe1] font-semibold text-[10px] truncate block';
+            } else if (deg === 90) {
+                el.strokeStateReadout.textContent = 'PEAK FWD (+Xmax)';
+                el.strokeStateReadout.className = 'text-[#f97316] font-semibold text-[10px] truncate block';
+            } else if (deg === 270) {
+                el.strokeStateReadout.textContent = 'PEAK REV (-Xmax)';
+                el.strokeStateReadout.className = 'text-amber-400 font-semibold text-[10px] truncate block';
+            } else if (deg < 90) {
+                el.strokeStateReadout.textContent = 'FWD OUT (0→+max)';
+                el.strokeStateReadout.className = 'text-[#f97316] font-semibold text-[10px] truncate block';
+            } else if (deg < 180) {
+                el.strokeStateReadout.textContent = 'FWD RET (+max→0)';
+                el.strokeStateReadout.className = 'text-[#f97316] font-semibold text-[10px] truncate block';
+            } else if (deg < 270) {
+                el.strokeStateReadout.textContent = 'REV IN (0→-max)';
+                el.strokeStateReadout.className = 'text-amber-400 font-semibold text-[10px] truncate block';
+            } else {
+                el.strokeStateReadout.textContent = 'REV RET (-max→0)';
+                el.strokeStateReadout.className = 'text-amber-400 font-semibold text-[10px] truncate block';
+            }
+        }
+
+        // Compute effective visual oscillation frequency in Hz based on speed selector
+        function getEffectiveVisualRateHz() {
+            if (state.simSpeedMode === 'auto') {
+                // Log-scaled visual rate so sub-bass to RF remains smoothly observable
+                if (state.freqHz <= 0) return 0;
+                const logRate = 0.25 + Math.max(0, Math.log10(state.freqHz)) * 0.22;
+                return Math.min(2.5, logRate);
+            }
+            const mult = parseFloat(state.simSpeedMode) || 0.25;
+            // Base 1 Hz reference scaled by multiplier (clamped for visual legibility)
+            const raw = (state.freqHz > 0 && state.freqHz <= 5 ? state.freqHz : 1.0) * mult;
+            return Math.min(4.0, Math.max(0.05, raw));
+        }
+
+        /**
+         * HTML5 Canvas Oscilloscope & Mechanical Transducer Renderer
+         * Left Panel: Speaker Cone / Piston cross-section oscillating between -Xmax, 0, and +Xmax
+         * Right Panel: Travelling Wave y(x, t) across 1 full wavelength λ & period T
+         */
+        function drawOscilloscope(timestamp) {
+            if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+            const dt = (timestamp - state.lastFrameTime) / 1000;
+            state.lastFrameTime = timestamp;
+
+            if (state.isPlaying) {
+                const visualHz = getEffectiveVisualRateHz();
+                state.phaseRad = (state.phaseRad + dt * visualHz * Math.PI * 2) % (Math.PI * 2);
+                updatePhaseReadout();
+            }
+
+            const canvas = el.scopeCanvas;
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const w = Math.max(260, Math.floor(rect.width));
+            const h = Math.max(180, Math.floor(rect.height));
+
+            if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.save();
+            ctx.scale(dpr, dpr);
+
+            // Clear background (Dark Warm-Espresso / Charcoal)
+            ctx.fillStyle = '#140f0b';
+            ctx.fillRect(0, 0, w, h);
+
+            // Split layout geometry (Left 36% Transducer Piston, Right 64% Wave Plot)
+            const splitX = Math.floor(w * 0.36);
+
+            // Draw subtle warm grid lines across entire canvas
+            ctx.strokeStyle = '#261d16';
+            ctx.lineWidth = 1;
+            const gridStep = 22;
+            for (let gx = 0; gx < w; gx += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(gx, 0);
+                ctx.lineTo(gx, h);
+                ctx.stroke();
+            }
+            for (let gy = 0; gy < h; gy += gridStep) {
+                ctx.beginPath();
+                ctx.moveTo(0, gy);
+                ctx.lineTo(w, gy);
+                ctx.stroke();
+            }
+
+            // Divider line between Transducer View and Wave View
+            ctx.strokeStyle = '#362920';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(splitX, 0);
+            ctx.lineTo(splitX, h);
+            ctx.stroke();
+
+            // Instantaneous displacement factor [-1, +1]
+            const disp = Math.sin(state.phaseRad);
+            const centerY = Math.floor(h * 0.53);
+
+            // =========================================================
+            // LEFT PANEL: MECHANICAL TRANSDUCER / SPEAKER PISTON
+            // =========================================================
+            const pistonCenterX = Math.floor(splitX * 0.56);
+            const maxStrokePx = Math.min(26, Math.floor(splitX * 0.21));
+            const currentConeX = pistonCenterX + disp * maxStrokePx;
+
+            // Header label
+            ctx.fillStyle = '#b5a393';
+            ctx.font = '600 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('CONE PISTON', 8, 15);
+
+            // Excursion limit guide lines (-Xmax, 0, +Xmax)
+            const guideTop = centerY - Math.min(54, Math.floor(h * 0.28));
+            const guideBot = centerY + Math.min(54, Math.floor(h * 0.28));
+
+            // -Xmax line (Warm Ochre)
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(pistonCenterX - maxStrokePx, guideTop);
+            ctx.lineTo(pistonCenterX - maxStrokePx, guideBot);
+            ctx.stroke();
+
+            // 0 Equilibrium line (Muted Sienna)
+            ctx.strokeStyle = '#7d6b5d';
+            ctx.beginPath();
+            ctx.moveTo(pistonCenterX, guideTop - 5);
+            ctx.lineTo(pistonCenterX, guideBot + 5);
+            ctx.stroke();
+
+            // +Xmax line (Burnt Orange)
+            ctx.strokeStyle = 'rgba(249, 115, 22, 0.45)';
+            ctx.beginPath();
+            ctx.moveTo(pistonCenterX + maxStrokePx, guideTop);
+            ctx.lineTo(pistonCenterX + maxStrokePx, guideBot);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Axis labels (-Xmax, 0, +Xmax)
+            ctx.font = '500 8px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillText('-Xmax', pistonCenterX - maxStrokePx, guideBot + 13);
+            ctx.fillStyle = '#b5a393';
+            ctx.fillText('0', pistonCenterX, guideBot + 13);
+            ctx.fillStyle = '#f97316';
+            ctx.fillText('+Xmax', pistonCenterX + maxStrokePx, guideBot + 13);
+
+            // Fixed Speaker Magnet Assembly (Left side)
+            const magX = 8;
+            const magW = Math.max(12, pistonCenterX - maxStrokePx - 20);
+            ctx.fillStyle = '#231b15';
+            ctx.strokeStyle = '#4a382b';
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(magX, centerY - 18, magW, 36);
+            ctx.strokeRect(magX, centerY - 18, magW, 36);
+
+            // Moving Voice Coil Former
+            ctx.fillStyle = '#362920';
+            ctx.fillRect(magX + magW - 3, centerY - 9, (currentConeX - 11) - (magX + magW - 3), 18);
+            ctx.strokeStyle = disp >= 0 ? '#f97316' : '#f59e0b';
+            ctx.strokeRect(magX + magW - 3, centerY - 9, (currentConeX - 11) - (magX + magW - 3), 18);
+
+            // Moving Speaker Diaphragm / Cone Cross-Section
+            const coneHalfH = Math.min(42, Math.floor(h * 0.22));
+            ctx.strokeStyle = disp >= 0 ? '#f97316' : '#f59e0b';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(currentConeX - 11, centerY - 11);
+            ctx.lineTo(currentConeX, centerY - coneHalfH);
+            ctx.lineTo(currentConeX, centerY + coneHalfH);
+            ctx.lineTo(currentConeX - 11, centerY + 11);
+            ctx.stroke();
+
+            // Dust cap dome
+            ctx.beginPath();
+            ctx.arc(currentConeX - 10, centerY, 10, -Math.PI / 2, Math.PI / 2);
+            ctx.stroke();
+
+            // Acoustic pressure wavefront pulse emitted rightwards from cone
+            const pulseAlpha = Math.max(0.2, Math.abs(disp) * 0.8);
+            ctx.strokeStyle = disp >= 0 ? `rgba(249, 115, 22, ${pulseAlpha})` : `rgba(245, 158, 11, ${pulseAlpha})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(currentConeX + 5, centerY, 13, -0.55, 0.55);
+            ctx.stroke();
+
+            // =========================================================
+            // RIGHT PANEL: TRAVELLING WAVEFORM & PHASE / TIME MARKERS
+            // =========================================================
+            const plotLeft = splitX + 16;
+            const plotRight = w - 14;
+            const plotW = plotRight - plotLeft;
+            const ampY = Math.min(64, Math.floor(h * 0.27));
+
+            // Header label
+            ctx.fillStyle = '#b5a393';
+            ctx.font = '600 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('WAVEFORM (1λ / 1T)', plotLeft, 15);
+
+            // Center zero baseline
+            ctx.strokeStyle = '#4a382b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(plotLeft, centerY);
+            ctx.lineTo(plotRight, centerY);
+            ctx.stroke();
+
+            // Vertical Quarter-Cycle Markers: 0, T/4 (λ/4), T/2 (λ/2), 3T/4 (3λ/4), T (λ)
+            const markers = [
+                { frac: 0,    top: '0',     bot: '0°',   color: '#7d6b5d' },
+                { frac: 0.25, top: 'T/4',   bot: 'λ/4',  color: '#f59e0b' },
+                { frac: 0.5,  top: 'T/2',   bot: 'λ/2',  color: '#f97316' },
+                { frac: 0.75, top: '3T/4',  bot: '3λ/4', color: '#7d6b5d' },
+                { frac: 1.0,  top: 'T',     bot: 'λ',    color: '#e06d53' }
+            ];
+
+            markers.forEach(m => {
+                const mx = plotLeft + m.frac * plotW;
+                ctx.strokeStyle = m.frac === 0 || m.frac === 1 ? '#4a382b' : 'rgba(125, 107, 93, 0.45)';
+                ctx.setLineDash(m.frac === 0 || m.frac === 1 ? [] : [2, 3]);
+                ctx.beginPath();
+                ctx.moveTo(mx, centerY - ampY - 10);
+                ctx.lineTo(mx, centerY + ampY + 10);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.font = '600 8px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = m.color;
+                ctx.fillText(m.top, mx, centerY - ampY - 13);
+                ctx.fillStyle = '#b5a393';
+                ctx.fillText(m.bot, mx, centerY + ampY + 19);
+            });
+
+            // Draw Static Reference Envelope (0° phase canonical sine wave)
+            ctx.strokeStyle = 'rgba(181, 163, 147, 0.24)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            for (let i = 0; i <= 90; i++) {
+                const t = i / 90;
+                const px = plotLeft + t * plotW;
+                const py = centerY - Math.sin(t * Math.PI * 2) * ampY;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Draw Active Travelling Wave y(x, t) = sin(kx - ωt) in Burnt Orange
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i <= 120; i++) {
+                const t = i / 120;
+                const px = plotLeft + t * plotW;
+                const py = centerY - Math.sin(t * Math.PI * 2 - state.phaseRad) * ampY;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // Draw Instantaneous Phase Cursor along the Cycle [0 -> T]
+            const normFrac = (((state.phaseRad % (Math.PI * 2)) + (Math.PI * 2)) % (Math.PI * 2)) / (Math.PI * 2);
+            const cursorX = plotLeft + normFrac * plotW;
+            const cursorY = centerY - disp * ampY;
+
+            // Vertical terracotta/copper time cursor
+            ctx.strokeStyle = '#e06d53';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cursorX, centerY - ampY - 7);
+            ctx.lineTo(cursorX, centerY + ampY + 7);
+            ctx.stroke();
+
+            // Active node dot in warm parchment cream with copper core
+            ctx.fillStyle = '#f3ebe1';
+            ctx.beginPath();
+            ctx.arc(cursorX, cursorY, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+            requestAnimationFrame(drawOscilloscope);
+        }
+
+        // Event Bindings
+        el.mediumButtons.forEach(btn => {
+            btn.addEventListener('click', () => setMedium(btn.dataset.medium));
+        });
+
+        el.tempSlider.addEventListener('input', e => {
+            state.tempC = parseFloat(e.target.value);
+            el.tempInput.value = state.tempC;
+            if (state.medium === 'air') {
+                state.velocity = calcAirVelocity(state.tempC);
+                el.velocityInput.value = Number(state.velocity.toFixed(4));
+                el.mediumNoteText.textContent = `AIR @ ${state.tempC}°C`;
+                syncCalculations();
+            }
+        });
+
+        el.tempInput.addEventListener('input', e => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val)) {
+                state.tempC = Math.max(-50, Math.min(100, val));
+                el.tempSlider.value = Math.max(-20, Math.min(50, state.tempC));
+                if (state.medium === 'air') {
+                    state.velocity = calcAirVelocity(state.tempC);
+                    el.velocityInput.value = Number(state.velocity.toFixed(4));
+                    el.mediumNoteText.textContent = `AIR @ ${state.tempC}°C`;
+                    syncCalculations();
+                }
+            }
+        });
+
+        el.velocityInput.addEventListener('input', e => {
+            const val = parseFloat(e.target.value);
+            if (!isNaN(val) && val > 0) {
+                state.velocity = val;
+                if (state.medium !== 'custom') {
+                    setMedium('custom');
+                }
+                syncCalculations();
+            }
+        });
+
+        // Tri-directional inputs
+        el.freqInput.addEventListener('input', () => {
+            state.lastEdited = 'freq';
+            syncCalculations();
+        });
+        el.freqUnit.addEventListener('change', () => {
+            state.lastEdited = 'freq';
+            syncCalculations();
+        });
+
+        el.waveInput.addEventListener('input', () => {
+            state.lastEdited = 'wave';
+            syncCalculations();
+        });
+        el.waveUnit.addEventListener('change', () => {
+            state.lastEdited = 'wave';
+            syncCalculations();
+        });
+
+        el.periodInput.addEventListener('input', () => {
+            state.lastEdited = 'period';
+            syncCalculations();
+        });
+        el.periodUnit.addEventListener('change', () => {
+            state.lastEdited = 'period';
+            syncCalculations();
+        });
+
+        // Oscilloscope Transport Controls
+        el.playPauseBtn.addEventListener('click', () => {
+            state.isPlaying = !state.isPlaying;
+            el.playPauseBtn.textContent = state.isPlaying ? 'PAUSE' : 'PLAY';
+            el.playPauseBtn.className = state.isPlaying
+                ? 'px-2.5 py-1 bg-[#f97316]/15 border border-[#f97316] text-[#f97316] font-semibold hover:bg-[#f97316]/25 transition-colors'
+                : 'px-2.5 py-1 bg-amber-500/15 border border-amber-400 text-amber-400 font-semibold hover:bg-amber-500/25 transition-colors';
+        });
+
+        el.resetPhaseBtn.addEventListener('click', () => {
+            state.phaseRad = 0;
+            updatePhaseReadout();
+        });
+
+        el.simRateSelect.addEventListener('change', e => {
+            state.simSpeedMode = e.target.value;
+        });
+
+        el.phaseSlider.addEventListener('input', e => {
+            state.isPlaying = false;
+            el.playPauseBtn.textContent = 'PLAY';
+            el.playPauseBtn.className = 'px-2.5 py-1 bg-amber-500/15 border border-amber-400 text-amber-400 font-semibold hover:bg-amber-500/25 transition-colors';
+            const deg = parseFloat(e.target.value);
+            state.phaseRad = (deg / 360) * Math.PI * 2;
+            updatePhaseReadout();
+        });
+
+        // Quick Preset Loader
+        window.applyFreqPreset = function(val, unitMult, mediumKey) {
+            setMedium(mediumKey);
+            el.freqUnit.value = unitMult;
+            el.freqInput.value = val;
+            state.lastEdited = 'freq';
+
+            // Auto-select appropriate wavelength and period units for clean display
+            const fHz = val * parseFloat(unitMult);
+            const lambda = state.velocity / fHz;
+            const period = 1 / fHz;
+
+            if (lambda >= 1000) el.waveUnit.value = '1000';
+            else if (lambda >= 0.5) el.waveUnit.value = '1';
+            else if (lambda >= 0.01) el.waveUnit.value = '0.01';
+            else el.waveUnit.value = '0.001';
+
+            if (period >= 1) el.periodUnit.value = '1';
+            else if (period >= 1e-3) el.periodUnit.value = '1e-3';
+            else if (period >= 1e-6) el.periodUnit.value = '1e-6';
+            else if (period >= 1e-9) el.periodUnit.value = '1e-9';
+            else el.periodUnit.value = '1e-12';
+
+            syncCalculations();
+            showToast(`LOADED ${val} ${el.freqUnit.options[el.freqUnit.selectedIndex].text}`);
+        };
+
+        // Clipboard helpers
+        window.copyText = function(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(`COPIED: ${text}`);
+            } catch (err) {
+                showToast('COPY FAILED');
+            }
+            document.body.removeChild(ta);
+        };
+
+        window.copyField = function(field) {
+            if (field === 'freq') {
+                copyText(`${el.freqInput.value} ${el.freqUnit.options[el.freqUnit.selectedIndex].text}`);
+            } else if (field === 'wave') {
+                copyText(`${el.waveInput.value} ${el.waveUnit.options[el.waveUnit.selectedIndex].text}`);
+            } else if (field === 'period') {
+                copyText(`${el.periodInput.value} ${el.periodUnit.options[el.periodUnit.selectedIndex].text}`);
+            }
+        };
+
+        window.copyTimeFraction = function(mult) {
+            copyText(formatTimeAuto(state.periodS * mult));
+        };
+
+        let toastTimer = null;
+        function showToast(msg) {
+            el.toastMessage.textContent = msg;
+            el.toast.classList.remove('translate-y-16', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.toast.classList.add('translate-y-16', 'opacity-0');
+            }, 2000);
+        }
+
+        // Boot Instrument
+        window.onload = function() {
+            setMedium('air');
+            syncCalculations();
+            requestAnimationFrame(drawOscilloscope);
+        };
+    </script>
+</body>
+</html>
