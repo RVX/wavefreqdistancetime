@@ -1,0 +1,90 @@
+# Wave Frequency, Distance & Time
+
+A browser-based wave propagation and transducer analyzer. Explore how frequency, wavelength, period, and propagation speed relate across sound, materials, and radio frequencies—with synchronized calculations, an animated wave scope, and practical reference tables.
+
+## Open the instrument
+
+Open [`wavefreqdistancetime.html`](./wavefreqdistancetime.html) in a modern browser. There is no build step, installation, or server required.
+
+The page loads Tailwind CSS and fonts from CDNs, so an internet connection is needed for the intended styling and typography. The calculator itself runs in your browser and does not need a backend.
+
+## Using the calculator
+
+### Choose the propagation medium
+
+Select a preset in the top bar:
+
+| Medium | Reference speed |
+| --- | ---: |
+| Air | Temperature-dependent; approximately 343.2 m/s at 20 °C |
+| Vacuum / RF | 299,792,458 m/s (speed of light) |
+| Fresh water | 1,481 m/s |
+| Seawater | 1,500 m/s |
+| Steel | 5,960 m/s |
+| Oak | 3,850 m/s |
+| Custom | Enter a propagation speed in m/s |
+
+These are reference values, not measurements of a specific sample or environment. For air, adjust the temperature control to update the estimated speed of sound. You can also edit the speed directly; doing so switches the medium to **Custom**.
+
+### Enter a wave value
+
+Edit any one of the three main inputs:
+
+- **Frequency (f):** Hz, kHz, MHz, or GHz.
+- **Wavelength (λ):** m, cm, mm, or km.
+- **Period (T):** seconds, milliseconds, microseconds, nanoseconds, or picoseconds.
+
+The other two values update automatically using the selected medium's speed. Use the quick frequency buttons for common audio frequencies and 2.4 GHz.
+
+### Explore the readouts
+
+- **Spectrum and DSP telemetry:** frequency-band classification, wavenumber, samples per cycle, and a Nyquist comparison for 44.1, 48, and 96 kHz sample rates.
+- **Transducer excursion timing:** full-cycle, half-cycle, quarter-cycle, and eighth-cycle durations, with copy buttons.
+- **Fractional wavelength matrix:** distances for λ, λ/2, λ/4, λ/5, λ/8, and λ/10 in metric and imperial units.
+- **Wave scope:** an animated speaker-cone illustration and a traveling-wave plot showing one wavelength and one period. Pause, reset the phase, adjust the visualization speed, or scrub from 0° to 360°.
+- **Copy buttons:** copy displayed values for use in other applications.
+
+The scope's speed setting controls the *visual animation*, not the physical propagation speed or audible playback. **AUTO-SYNC** adjusts the animation rate for visibility; it is not a real-time simulation at every frequency.
+
+## Relationships used
+
+For a periodic wave traveling at speed \(v\):
+
+| Quantity | Relationship | Meaning |
+| --- | --- | --- |
+| Wavelength | \(\lambda = v/f\) | Distance covered in one cycle |
+| Frequency | \(f = v/\lambda\) | Cycles per second |
+| Period | \(T = 1/f\) | Time for one cycle |
+| Angular frequency | \(\omega = 2\pi f\) | Phase change per second, in rad/s |
+| Wavenumber | \(k = 2\pi/\lambda\) | Phase change per meter, in rad/m |
+
+For example, at 1 Hz in air at 20 °C (about 343.2 m/s), the period is 1 second and the wavelength is about 343.2 meters.
+
+## Notes and limitations
+
+- Medium speeds are approximate reference values. Real propagation speed can vary with temperature, pressure, composition, material properties, and frequency.
+- The air estimate uses \(v = 331.3\sqrt{1 + T/273.15}\), with temperature \(T\) in °C.
+- The Nyquist readout compares the entered frequency with half of each listed sample rate. It is an educational reference, not a complete analysis of a sampled signal or an anti-aliasing filter.
+- The animated scope illustrates phase and wave shape; it does not produce sound or model attenuation, reflections, or a particular real-world transducer.
+- Clipboard access can depend on browser support and permissions.
+
+## Run locally
+
+No dependencies or build tools are required. Open `wavefreqdistancetime.html` directly in a browser. Alternatively, serve the folder with any static web server.
+
+## Publish with GitHub Pages
+
+To host the page from this repository:
+
+1. Open the repository's **Settings → Pages** on GitHub.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select the `main` branch and the `/(root)` folder, then save.
+4. After GitHub Pages finishes deploying, open:
+   `https://rvx.github.io/wavefreqdistancetime/wavefreqdistancetime.html`
+
+The repository root does not currently have an `index.html`, so use the full page URL above unless you add an index page.
+
+## Project files
+
+- `wavefreqdistancetime.html` — the complete single-file application (HTML, CSS, and JavaScript).
+- `README.md` — project overview and usage guide.
