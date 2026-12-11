@@ -1,113 +1,71 @@
-# Wave Frequency, Distance & Time
+# Wave Propagation Analyzer
 
-A browser-based wave propagation and transducer analyzer. Explore how frequency, wavelength, period, and propagation speed relate across sound, materials, and radio frequencies—with synchronized calculations, an animated wave scope, and practical reference tables.
+A single-page tool for exploring how frequency, wavelength, period, and propagation speed relate across sound, materials, and radio frequencies. It includes synchronized calculations, visualizations, comparisons, and export tools.
 
-![Wave analyzer showing the calculator, transducer and wave scope, and timing and wavelength tables](./WAVE.png)
+![Wave analyzer showing the calculator, transducer and wave scope, and reference tables](./WAVE.png)
 
-*Example: a 0.5 Hz wave in air at 20 °C has a period of 2 seconds and a wavelength of about 686.43 m.*
+## Get started
 
-## Open the instrument
+Open [`wavefreqdistancetime.html`](./wavefreqdistancetime.html) in a modern browser. No installation, build step, or server is required. The calculator runs locally; an internet connection is needed to load its styling and fonts from CDNs.
 
-Open [`wavefreqdistancetime.html`](./wavefreqdistancetime.html) in a modern browser. There is no build step, installation, or server required.
+1. Select a medium. Adjust the temperature for air, or edit the speed to use a custom medium.
+2. Enter a frequency, wavelength, or period and choose its unit. The other values update automatically.
+3. Use the analysis tools below the calculator to compare media, inspect sampling, save a setup, or export results.
 
-The page loads Tailwind CSS and fonts from CDNs, so an internet connection is needed for the intended styling and typography. The calculator itself runs in your browser and does not need a backend.
+## Features
 
-## Using the calculator
+- **Wave calculator:** Edit frequency (Hz, kHz, MHz, GHz), wavelength (m, cm, mm, km), or period (s, ms, µs, ns, ps).
+- **Media:** Choose air, vacuum/RF, fresh water, seawater, steel, oak, or a custom speed. Air speed responds to temperature.
+- **DSP reference:** View frequency-band classification, wavenumber, and sample counts against 44.1, 48, and 96 kHz sample rates.
+- **Medium comparison:** Compare speed, wavelength, and period across selected media at the same frequency.
+- **Wave scope:** Animate the wave and transducer phase; pause, reset, change visual speed, or scrub through 0°–360°.
+- **Sampling visualizer:** Choose a standard or custom sample rate (1 Hz–1 GHz), see sample points, and inspect the apparent alias frequency.
+- **Save and share:** Save named presets in this browser, or copy a link that restores the current medium, values, units, phase, comparisons, and sample rate.
+- **Copy and export:** Copy readings or a tab-separated report, and download the analysis as `wave-analysis.csv`.
+- **Reference tables:** Review cycle timing and fractional wavelengths, with copy controls.
 
-### Choose the propagation medium
+The scope speed affects only the illustration; it is not a real-time physical simulation and produces no sound. Saved presets stay in the current browser and are not synced. On phones, the page scrolls vertically and wide tables can scroll horizontally.
 
-Select a preset in the top bar:
+## Reference speeds
 
-| Medium | Reference speed |
+| Medium | Approximate speed |
 | --- | ---: |
-| Air | Temperature-dependent; approximately 343.2 m/s at 20 °C |
-| Vacuum / RF | 299,792,458 m/s (speed of light) |
+| Air at 20 °C | 343.2 m/s |
+| Vacuum / RF | 299,792,458 m/s |
 | Fresh water | 1,481 m/s |
 | Seawater | 1,500 m/s |
 | Steel | 5,960 m/s |
 | Oak | 3,850 m/s |
-| Custom | Enter a propagation speed in m/s |
 
-These are reference values, not measurements of a specific sample or environment. For air, adjust the temperature control to update the estimated speed of sound. You can also edit the speed directly; doing so switches the medium to **Custom**.
+These are reference values, not measurements of a specific environment or sample. Air speed is estimated with \(v = 331.3\sqrt{1 + T/273.15}\), where \(T\) is temperature in °C.
 
-### Enter a wave value
+## Relationships
 
-Edit any one of the three main inputs:
+| Quantity | Formula |
+| --- | --- |
+| Wavelength | \(\lambda = v/f\) |
+| Frequency | \(f = v/\lambda\) |
+| Period | \(T = 1/f\) |
+| Angular frequency | \(\omega = 2\pi f\) |
+| Wavenumber | \(k = 2\pi/\lambda\) |
 
-- **Frequency (f):** Hz, kHz, MHz, or GHz.
-- **Wavelength (λ):** m, cm, mm, or km.
-- **Period (T):** seconds, milliseconds, microseconds, nanoseconds, or picoseconds.
+Here, \(v\) is propagation speed, \(f\) is frequency, \(\lambda\) is wavelength, and \(T\) is period.
 
-The other two values update automatically using the selected medium's speed. Use the quick frequency buttons for common audio frequencies and 2.4 GHz.
+## Notes
 
-### Explore the readouts
-
-- **Spectrum and DSP telemetry:** frequency-band classification, wavenumber, samples per cycle, and a Nyquist comparison for 44.1, 48, and 96 kHz sample rates.
-- **Medium comparison:** compare speed, wavelength, and period across selected propagation media at the current frequency.
-- **Sampling and aliasing visualizer:** compare a continuous sinusoid with ideal sample points, choose a standard or custom sample rate, and inspect its folded alias frequency.
-- **Transducer excursion timing:** full-cycle, half-cycle, quarter-cycle, and eighth-cycle durations, with copy buttons.
-- **Fractional wavelength matrix:** distances for λ, λ/2, λ/4, λ/5, λ/8, and λ/10 in metric and imperial units.
-- **Wave scope:** an animated speaker-cone illustration and a traveling-wave plot showing one wavelength and one period. Pause, reset the phase, adjust the visualization speed, or scrub from 0° to 360°.
-- **Save, share, and export:** save named presets in this browser, copy a URL containing the current setup, copy a report, or download a CSV.
-- **Copy buttons:** copy displayed values for use in other applications.
-
-The scope's speed setting controls the *visual animation*, not the physical propagation speed or audible playback. **AUTO-SYNC** adjusts the animation rate for visibility; it is not a real-time simulation at every frequency.
-
-Saved presets use this browser's local storage and are not synced between devices. The share link includes the frequency, medium, units, comparison selection, sample rate, and phase. If you open the app as a local file, the link points to its GitHub Pages address; publish the latest version first for recipients to see the same features and settings.
-
-## Relationships used
-
-For a periodic wave traveling at speed \(v\):
-
-| Quantity | Relationship | Meaning |
-| --- | --- | --- |
-| Wavelength | \(\lambda = v/f\) | Distance covered in one cycle |
-| Frequency | \(f = v/\lambda\) | Cycles per second |
-| Period | \(T = 1/f\) | Time for one cycle |
-| Angular frequency | \(\omega = 2\pi f\) | Phase change per second, in rad/s |
-| Wavenumber | \(k = 2\pi/\lambda\) | Phase change per meter, in rad/m |
-
-For example, at 1 Hz in air at 20 °C (about 343.2 m/s), the period is 1 second and the wavelength is about 343.2 meters.
-
-## Notes and limitations
-
-- Medium speeds are approximate reference values. Real propagation speed can vary with temperature, pressure, composition, material properties, and frequency.
-- The air estimate uses \(v = 331.3\sqrt{1 + T/273.15}\), with temperature \(T\) in °C.
-- The Nyquist readout compares the entered frequency with half of each listed sample rate. It is an educational reference, not a complete analysis of a sampled signal or an anti-aliasing filter.
-- The sampling visualizer uses ideal point samples. For readability it draws at most about 180 sample points across its display window when the selected rate would produce more; high sample density is therefore visually decimated.
-- The animated scope illustrates phase and wave shape; it does not produce sound or model attenuation, reflections, or a particular real-world transducer.
-- Clipboard access can depend on browser support and permissions.
-
-## Run locally
-
-No dependencies or build tools are required. Open `wavefreqdistancetime.html` directly in a modern browser. Alternatively, serve the folder with any static web server. The page now scrolls vertically on smaller screens and on desktop when the added analysis tools extend beyond the viewport.
+- Medium speeds are approximate and vary with temperature, pressure, composition, material properties, and frequency.
+- Nyquist indicators are educational comparisons, not anti-aliasing filters or a full signal analysis.
+- The sampling display uses ideal point samples and may draw a reduced set of points at high sample densities.
+- The animated scope illustrates wave shape and phase; it does not model attenuation, reflections, or a specific transducer.
 
 ## Publish with GitHub Pages
 
-To host the page from this repository:
-
-1. Open the repository's **Settings → Pages** on GitHub.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select the `main` branch and the `/(root)` folder, then save.
-4. After GitHub Pages finishes deploying, open:
-   `https://rvx.github.io/wavefreqdistancetime/wavefreqdistancetime.html`
-
-The repository root does not currently have an `index.html`, so use the full page URL above unless you add an index page.
-
-## Project files
-
-- `wavefreqdistancetime.html` — the complete single-file application (HTML, CSS, and JavaScript).
-- `README.md` — project overview and usage guide.
+1. In the repository on GitHub, open **Settings → Pages**.
+2. Choose **Deploy from a branch**, select `main` and `/(root)`, then save.
+3. Once deployment finishes, visit [the analyzer page](https://rvx.github.io/wavefreqdistancetime/wavefreqdistancetime.html).
 
 ## Authorship and license
 
-Created by **Victor Mazon Gardoqui**. Copyright (c) 2010-2026 Victor Mazon Gardoqui.
+Created by **Victor Mazon Gardoqui**. Copyright © 2010–2026 Victor Mazon Gardoqui.
 
-Unless otherwise noted, this project is released under the [Creative Commons
-Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)](./LICENSE).
-When sharing or adapting it, credit the author, link to the license, indicate
-changes, and share adaptations under the same license.
-
-CC BY-SA is designed for creative works rather than software. This project uses
-it in accordance with the author's preference; software projects seeking a
-software-specific license may prefer a license such as GPL-3.0-or-later.
+This project is released under the [MIT License](./LICENSE).
