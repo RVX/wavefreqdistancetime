@@ -43,12 +43,17 @@ The other two values update automatically using the selected medium's speed. Use
 ### Explore the readouts
 
 - **Spectrum and DSP telemetry:** frequency-band classification, wavenumber, samples per cycle, and a Nyquist comparison for 44.1, 48, and 96 kHz sample rates.
+- **Medium comparison:** compare speed, wavelength, and period across selected propagation media at the current frequency.
+- **Sampling and aliasing visualizer:** compare a continuous sinusoid with ideal sample points, choose a standard or custom sample rate, and inspect its folded alias frequency.
 - **Transducer excursion timing:** full-cycle, half-cycle, quarter-cycle, and eighth-cycle durations, with copy buttons.
 - **Fractional wavelength matrix:** distances for λ, λ/2, λ/4, λ/5, λ/8, and λ/10 in metric and imperial units.
 - **Wave scope:** an animated speaker-cone illustration and a traveling-wave plot showing one wavelength and one period. Pause, reset the phase, adjust the visualization speed, or scrub from 0° to 360°.
+- **Save, share, and export:** save named presets in this browser, copy a URL containing the current setup, copy a report, or download a CSV.
 - **Copy buttons:** copy displayed values for use in other applications.
 
 The scope's speed setting controls the *visual animation*, not the physical propagation speed or audible playback. **AUTO-SYNC** adjusts the animation rate for visibility; it is not a real-time simulation at every frequency.
+
+Saved presets use this browser's local storage and are not synced between devices. The share link includes the frequency, medium, units, comparison selection, sample rate, and phase. If you open the app as a local file, the link points to its GitHub Pages address; publish the latest version first for recipients to see the same features and settings.
 
 ## Relationships used
 
@@ -69,12 +74,13 @@ For example, at 1 Hz in air at 20 °C (about 343.2 m/s), the period is 1 second 
 - Medium speeds are approximate reference values. Real propagation speed can vary with temperature, pressure, composition, material properties, and frequency.
 - The air estimate uses \(v = 331.3\sqrt{1 + T/273.15}\), with temperature \(T\) in °C.
 - The Nyquist readout compares the entered frequency with half of each listed sample rate. It is an educational reference, not a complete analysis of a sampled signal or an anti-aliasing filter.
+- The sampling visualizer uses ideal point samples. For readability it draws at most about 180 sample points across its display window when the selected rate would produce more; high sample density is therefore visually decimated.
 - The animated scope illustrates phase and wave shape; it does not produce sound or model attenuation, reflections, or a particular real-world transducer.
 - Clipboard access can depend on browser support and permissions.
 
 ## Run locally
 
-No dependencies or build tools are required. Open `wavefreqdistancetime.html` directly in a browser. Alternatively, serve the folder with any static web server.
+No dependencies or build tools are required. Open `wavefreqdistancetime.html` directly in a modern browser. Alternatively, serve the folder with any static web server. The page now scrolls vertically on smaller screens and on desktop when the added analysis tools extend beyond the viewport.
 
 ## Publish with GitHub Pages
 

@@ -142,25 +142,52 @@
         ::-webkit-scrollbar-thumb {
             background: #4a382b;
         }
+
+        @media (max-width: 640px) {
+            .app-header button,
+            .app-header select,
+            .app-header input[type=number] {
+                min-height: 36px;
+            }
+            .app-header input[type=range] {
+                min-height: 32px;
+            }
+            .analysis-tools button,
+            .analysis-tools select,
+            .analysis-tools input:not([type=checkbox]) {
+                min-height: 40px;
+            }
+            .analysis-tools input[type=checkbox] {
+                width: 16px;
+                height: 16px;
+            }
+            .analysis-tools #compareMediums label {
+                min-height: 32px;
+                padding: 0 4px;
+            }
+            .inst-table button {
+                min-width: 36px;
+                min-height: 32px;
+            }
+        }
     </style>
 </head>
-<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col bg-[#120e0b] text-[#f3ebe1] antialiased selection:bg-orange-500/30 selection:text-orange-200">
-        <div class="bg-[#1c1611] border border-[#f97316] text-[#f3ebe1] px-3 py-1.5 shadow-2xl flex items-center gap-2 text-[11px] font-mono">
+<body class="min-h-screen flex flex-col bg-[#120e0b] text-[#f3ebe1] antialiased selection:bg-orange-500/30 selection:text-orange-200">
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 translate-y-16 items-center gap-2 border border-[#f97316] bg-[#1c1611] px-3 py-1.5 font-mono text-[11px] text-[#f3ebe1] opacity-0 shadow-2xl transition-all duration-300">
             <span class="w-1.5 h-1.5 bg-[#f97316] inline-block"></span>
-            <span id="toastMessage">COPIED TO CLIPBOARD</span>
-        </div>
+            <span id="toastMessage">READY</span>
     </div>
 
     <!-- 1. TOP UNIFIED TELEMETRY & MEDIUM BAR (Full-Width 100vw, Compact Single-Row on Desktop) -->
-    <header class="w-full border-b border-[#362920] bg-[#1c1611] shrink-0 z-30">
+    <header class="app-header w-full border-b border-[#362920] bg-[#1c1611] shrink-0 z-30">
         <div class="w-full px-2.5 sm:px-3.5 py-1.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
             
             <!-- Left: Instrument Badge & Title -->
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex w-full min-w-0 items-center gap-2 sm:w-auto">
                 <div class="px-1.5 py-0.5 bg-[#231b15] border border-[#4a382b] font-mono text-[11px] font-bold tracking-wider text-[#f97316]">
                     SYS // λ·T·f
                 </div>
-                <h1 class="text-xs font-mono font-bold tracking-wide uppercase text-[#f3ebe1] whitespace-nowrap">
+                <h1 class="min-w-0 flex-1 text-[10px] sm:text-xs font-mono font-bold tracking-wide uppercase text-[#f3ebe1]">
                     WAVE PROPAGATION &amp; TRANSDUCER ANALYZER
                 </h1>
             </div>
@@ -196,7 +223,7 @@
             <!-- Right: Live Velocity Readout & Quick Frequency Presets -->
             <div class="flex flex-wrap items-center gap-2">
                 <!-- Quick Presets -->
-                <div class="flex items-center gap-1 font-mono text-[10px]">
+                <div class="flex flex-wrap items-center gap-1 font-mono text-[10px]">
                     <button type="button" onclick="applyFreqPreset(1, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">1Hz</button>
                     <button type="button" onclick="applyFreqPreset(20, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">20Hz</button>
                     <button type="button" onclick="applyFreqPreset(40, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">40Hz</button>
@@ -560,6 +587,94 @@
 
     </main>
 
+    <section class="analysis-tools w-full px-2 sm:px-2.5 pb-2.5 grid grid-cols-1 xl:grid-cols-2 gap-2.5" aria-label="Analysis tools">
+        <article class="bg-[#1c1611] border border-[#362920] p-2.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#362920] pb-1.5 mb-2">
+                <h2 class="text-[11px] font-mono font-semibold uppercase tracking-wider">MEDIUM COMPARISON</h2>
+                <span class="text-[10px] font-mono text-[#b5a393]">Same frequency, different propagation speeds</span>
+            </div>
+            <fieldset>
+                <legend class="sr-only">Choose media to compare</legend>
+                <div id="compareMediums" class="flex flex-wrap gap-2 mb-2 text-[10px] font-mono">
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" value="air" checked> Air</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" value="light" checked> Vacuum / RF</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" value="water"> Fresh water</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" value="seawater"> Seawater</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" value="steel" checked> Steel</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" value="oak"> Oak</label>
+                    <label class="inline-flex items-center gap-1"><input type="checkbox" value="custom"> Custom</label>
+                </div>
+            </fieldset>
+            <div class="overflow-x-auto border border-[#362920]">
+                <table class="w-full min-w-[440px] text-left border-collapse inst-table font-mono text-[10px] tabular-nums">
+                    <thead>
+                        <tr class="bg-[#120e0b] text-[9px] text-[#b5a393] uppercase">
+                            <th class="py-1 px-2">Medium</th>
+                            <th class="py-1 px-2 text-right">Speed (m/s)</th>
+                            <th class="py-1 px-2 text-right">Wavelength</th>
+                            <th class="py-1 px-2 text-right">Period</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonTableBody"></tbody>
+                </table>
+            </div>
+            <p class="mt-1.5 text-[9px] text-[#8b98a9]">Reference speeds are approximate; custom uses your saved custom speed. Period depends on frequency, not medium.</p>
+        </article>
+
+        <article class="bg-[#1c1611] border border-[#362920] p-2.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#362920] pb-1.5 mb-2">
+                <h2 class="text-[11px] font-mono font-semibold uppercase tracking-wider">SAVE, SHARE &amp; EXPORT</h2>
+                <span class="text-[10px] font-mono text-[#b5a393]">Presets stay in this browser</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-1.5 mb-2">
+                <label for="presetNameInput" class="sr-only">Preset name</label>
+                <input id="presetNameInput" type="text" maxlength="40" placeholder="Name this setup" class="min-w-0 bg-[#120e0b] border border-[#4a382b] px-2 py-1 font-mono text-xs focus:outline-none focus:border-[#f97316]">
+                <button id="savePresetBtn" type="button" class="border border-[#f97316] px-2 py-1 font-mono text-[10px] text-[#f97316] hover:bg-[#f97316]/15">SAVE CURRENT</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-1.5 mb-2">
+                <label for="savedPresetSelect" class="sr-only">Saved presets</label>
+                <select id="savedPresetSelect" class="min-w-0 bg-[#120e0b] border border-[#4a382b] px-2 py-1 font-mono text-xs">
+                    <option value="">Select a saved preset</option>
+                </select>
+                <button id="loadPresetBtn" type="button" class="border border-[#4a382b] px-2 py-1 font-mono text-[10px] hover:border-[#f97316]">LOAD</button>
+                <button id="deletePresetBtn" type="button" class="border border-[#4a382b] px-2 py-1 font-mono text-[10px] text-[#e06d53] hover:border-[#e06d53]">DELETE</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+                <button id="shareScenarioBtn" type="button" class="border border-[#4a382b] px-2 py-1 font-mono text-[10px] hover:border-[#f97316]">COPY SHARE LINK</button>
+                <button id="copyReportBtn" type="button" class="border border-[#4a382b] px-2 py-1 font-mono text-[10px] hover:border-[#f97316]">COPY REPORT</button>
+                <button id="downloadReportBtn" type="button" class="border border-[#4a382b] px-2 py-1 font-mono text-[10px] hover:border-[#f97316]">DOWNLOAD CSV</button>
+            </div>
+            <p class="mt-1.5 text-[9px] text-[#8b98a9]">Share links encode your frequency, medium, units, comparison choices, and sample rate. Saved presets use local browser storage.</p>
+        </article>
+
+        <article class="xl:col-span-2 bg-[#1c1611] border border-[#362920] p-2.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#362920] pb-1.5 mb-2">
+                <h2 class="text-[11px] font-mono font-semibold uppercase tracking-wider">SAMPLING &amp; ALIASING VISUALIZER</h2>
+                <label for="sampleRateSelect" class="flex items-center gap-1.5 text-[10px] font-mono text-[#b5a393]">
+                    SAMPLE RATE
+                    <select id="sampleRateSelect" class="bg-[#120e0b] border border-[#4a382b] px-2 py-1 text-[#f3ebe1]">
+                        <option value="44100">44.1 kHz</option>
+                        <option value="48000">48 kHz</option>
+                        <option value="96000">96 kHz</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </label>
+                <label id="customSampleRateControl" for="customSampleRateInput" class="hidden items-center gap-1 text-[10px] font-mono text-[#b5a393]">
+                    Fs (Hz)
+                    <input id="customSampleRateInput" type="number" min="1" max="1000000000" step="any" value="48000" class="w-28 bg-[#120e0b] border border-[#4a382b] px-2 py-1 text-right text-[#f3ebe1]">
+                </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 font-mono text-[10px]">
+                <p class="bg-[#120e0b] border border-[#362920] px-2 py-1">Samples per cycle: <span id="sampleCountReadout" class="text-[#f97316] font-semibold">44,100</span></p>
+                <p class="bg-[#120e0b] border border-[#362920] px-2 py-1">Aliased frequency: <span id="aliasFrequencyReadout" class="text-[#f97316] font-semibold">1.000 Hz</span></p>
+            </div>
+            <div class="h-44 sm:h-52 border border-[#362920] bg-[#140f0b]">
+                <canvas id="sampleCanvas" class="w-full h-full block" role="img" aria-label="Sampled waveform visualization"></canvas>
+            </div>
+            <p id="samplingNote" class="mt-1.5 text-[9px] text-[#8b98a9]">A sampled sinusoid can be ambiguous at or above the Nyquist frequency; this idealized view does not model anti-alias filters.</p>
+        </article>
+    </section>
+
     <script>
         /**
          * Acoustic, Physics & RF Engineering Measurement Instrument
@@ -569,30 +684,37 @@
 
         const MEDIA = {
             air: {
+                label: 'Air',
                 velocity: 343.21,
                 shortNote: 'AIR (c = 331.3√(1+T/273.15))'
             },
             light: {
+                label: 'Vacuum / RF',
                 velocity: 299792458,
                 shortNote: 'VACUUM / RF (c = 299,792,458 m/s)'
             },
             water: {
+                label: 'Fresh water',
                 velocity: 1481,
                 shortNote: 'FRESH WATER @ 20°C (1,481 m/s)'
             },
             seawater: {
+                label: 'Seawater',
                 velocity: 1500,
                 shortNote: 'SEAWATER SONAR REF (1,500 m/s)'
             },
             steel: {
+                label: 'Steel',
                 velocity: 5960,
                 shortNote: 'CARBON STEEL (5,960 m/s)'
             },
             oak: {
+                label: 'Oak',
                 velocity: 3850,
                 shortNote: 'OAK TIMBER GRAIN (3,850 m/s)'
             },
             custom: {
+                label: 'Custom',
                 velocity: 343.21,
                 shortNote: 'CUSTOM VELOCITY (m/s)'
             }
@@ -612,6 +734,7 @@
             medium: 'air',
             tempC: 20,
             velocity: 343.21,      // m/s
+            customVelocity: 343.21,
             freqHz: 1.0,           // Hz
             wavelengthM: 343.21,   // m
             periodS: 1.0,          // s
@@ -683,6 +806,17 @@
             wavenumberReadout: document.getElementById('wavenumberReadout'),
 
             scopeCanvas: document.getElementById('scopeCanvas'),
+            sampleCanvas: document.getElementById('sampleCanvas'),
+            comparisonTableBody: document.getElementById('comparisonTableBody'),
+            compareMediums: document.getElementById('compareMediums'),
+            presetNameInput: document.getElementById('presetNameInput'),
+            savedPresetSelect: document.getElementById('savedPresetSelect'),
+            sampleRateSelect: document.getElementById('sampleRateSelect'),
+            customSampleRateControl: document.getElementById('customSampleRateControl'),
+            customSampleRateInput: document.getElementById('customSampleRateInput'),
+            sampleCountReadout: document.getElementById('sampleCountReadout'),
+            aliasFrequencyReadout: document.getElementById('aliasFrequencyReadout'),
+            samplingNote: document.getElementById('samplingNote'),
             toast: document.getElementById('toast'),
             toastMessage: document.getElementById('toastMessage')
         };
@@ -709,7 +843,8 @@
             if (seconds >= 1e-3) return `${(seconds * 1e3).toFixed(3)} ms`;
             if (seconds >= 1e-6) return `${(seconds * 1e6).toFixed(3)} µs`;
             if (seconds >= 1e-9) return `${(seconds * 1e9).toFixed(3)} ns`;
-            return `${(seconds * 1e12).toFixed(2)} ps`;
+            const picoseconds = seconds * 1e12;
+            return picoseconds >= 0.01 ? `${picoseconds.toFixed(2)} ps` : `${seconds.toExponential(3)} s`;
         }
 
         // Exact seconds formatter
@@ -727,7 +862,8 @@
             if (meters >= 0.01) return `${(meters * 100).toFixed(2)} cm`;
             if (meters >= 0.001) return `${(meters * 1000).toFixed(2)} mm`;
             if (meters >= 1e-6) return `${(meters * 1e6).toFixed(1)} µm`;
-            return `${(meters * 1e9).toFixed(1)} nm`;
+            if (meters >= 1e-9) return `${(meters * 1e9).toFixed(1)} nm`;
+            return `${meters.toExponential(3)} m`;
         }
 
         // Imperial distance formatter (mi, ft, in)
@@ -739,7 +875,8 @@
             if (miles >= 1) return `${miles.toFixed(2)} mi`;
             if (feet >= 3) return `${feet.toLocaleString('en-US', { maximumFractionDigits: 2 })} ft`;
             if (inches >= 0.1) return `${inches.toFixed(2)} in`;
-            return `${(inches * 1000).toFixed(1)} mil`;
+            const mils = inches * 1000;
+            return mils >= 0.01 ? `${mils.toFixed(2)} mil` : `${mils.toExponential(2)} mil`;
         }
 
         // Frequency auto-unit formatter
@@ -749,6 +886,15 @@
             if (hz >= 1e6) return `${(hz / 1e6).toFixed(3)} MHz`;
             if (hz >= 1e3) return `${(hz / 1e3).toFixed(3)} kHz`;
             return `${hz.toFixed(hz >= 100 ? 1 : 2)} Hz`;
+        }
+
+        function formatSamplesPerCycle(samples) {
+            if (!isFinite(samples)) return '∞';
+            if (samples >= 1e6) return samples.toExponential(3);
+            if (samples >= 1000) return samples.toLocaleString('en-US', { maximumFractionDigits: 1 });
+            if (samples >= 1) return samples.toFixed(2);
+            if (samples >= 0.01) return samples.toFixed(4);
+            return samples.toExponential(3);
         }
 
         // Medium Selector Handler
@@ -765,12 +911,14 @@
                 el.airTempControl.classList.remove('hidden');
                 el.mediumNoteText.textContent = `AIR @ ${state.tempC}°C`;
                 state.velocity = calcAirVelocity(state.tempC);
+            } else if (mediumKey === 'custom') {
+                el.airTempControl.classList.add('hidden');
+                el.mediumNoteText.textContent = MEDIA.custom.shortNote;
+                state.velocity = state.customVelocity;
             } else {
                 el.airTempControl.classList.add('hidden');
                 el.mediumNoteText.textContent = MEDIA[mediumKey].shortNote;
-                if (mediumKey !== 'custom') {
-                    state.velocity = MEDIA[mediumKey].velocity;
-                }
+                state.velocity = MEDIA[mediumKey].velocity;
             }
 
             el.velocityInput.value = Number(state.velocity.toFixed(4));
@@ -855,7 +1003,11 @@
 
             // Module 3: Transducer Excursion Timing Narrative & Matrix
             el.narrativeFreq.textContent = formatFreqAuto(f);
-            el.narrativeCycles.textContent = f >= 1000 ? `${f.toLocaleString('en-US', { maximumFractionDigits: 1 })} cycles/sec` : `${f.toFixed(2)} cycle${f === 1 ? '' : 's'}/sec`;
+            el.narrativeCycles.textContent = f >= 1e6
+                ? `${f.toExponential(3)} cycles/sec`
+                : f >= 1000
+                    ? `${f.toLocaleString('en-US', { maximumFractionDigits: 1 })} cycles/sec`
+                    : `${f.toFixed(2)} cycle${f === 1 ? '' : 's'}/sec`;
             el.narrativePeriod.textContent = formatTimeAuto(T);
             el.narrativeHalfPeriod.textContent = formatTimeAuto(T * 0.5);
 
@@ -876,6 +1028,8 @@
 
             // Module 5: Spectrum Classification & DSP Sample Rate Telemetry
             updateSpectrumAndDsp(f, lambda);
+            renderMediumComparison(f);
+            renderSamplingVisualizer();
             updatePhaseReadout();
         }
 
@@ -904,6 +1058,176 @@
                 `;
             });
             el.fractionTableBody.innerHTML = html;
+        }
+
+        function getMediumVelocity(mediumKey) {
+            if (mediumKey === 'air') return calcAirVelocity(state.tempC);
+            if (mediumKey === 'custom') return state.customVelocity;
+            return MEDIA[mediumKey].velocity;
+        }
+
+        function renderMediumComparison(frequencyHz) {
+            const selectedMedia = Array.from(el.compareMediums.querySelectorAll('input:checked'))
+                .map(input => input.value);
+            if (selectedMedia.length === 0) {
+                el.comparisonTableBody.innerHTML = '<tr><td colspan="4" class="py-2 px-2 text-[#8b98a9]">Select at least one medium to compare.</td></tr>';
+                return;
+            }
+
+            el.comparisonTableBody.innerHTML = selectedMedia.map(mediumKey => {
+                const velocity = getMediumVelocity(mediumKey);
+                const wavelength = frequencyHz > 0 ? formatMetricAuto(velocity / frequencyHz) : '—';
+                const period = frequencyHz > 0 ? formatTimeAuto(1 / frequencyHz) : '—';
+                return `<tr>
+                    <td class="py-1 px-2">${MEDIA[mediumKey].label}</td>
+                    <td class="py-1 px-2 text-right">${velocity.toLocaleString('en-US', { maximumSignificantDigits: 10 })}</td>
+                    <td class="py-1 px-2 text-right">${wavelength}</td>
+                    <td class="py-1 px-2 text-right">${period}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function getSampleRateHz() {
+            if (el.sampleRateSelect.value !== 'custom') {
+                return Number(el.sampleRateSelect.value);
+            }
+            const rate = Number(el.customSampleRateInput.value);
+            return Number.isFinite(rate) && rate > 0 && rate <= 1e9 ? rate : NaN;
+        }
+
+        function renderSamplingVisualizer() {
+            const canvas = el.sampleCanvas;
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const width = Math.max(240, Math.floor(rect.width));
+            const height = Math.max(120, Math.floor(rect.height));
+            const pixelWidth = Math.round(width * dpr);
+            const pixelHeight = Math.round(height * dpr);
+
+            if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+                canvas.width = pixelWidth;
+                canvas.height = pixelHeight;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+            ctx.fillStyle = '#140f0b';
+            ctx.fillRect(0, 0, width, height);
+
+            const sampleRate = getSampleRateHz();
+            const frequency = state.freqHz;
+            const plotLeft = 28;
+            const plotRight = width - 12;
+            const plotWidth = plotRight - plotLeft;
+            const centerY = Math.floor(height * 0.56);
+            const amplitude = Math.min(42, height * 0.32);
+            const nyquist = sampleRate / 2;
+            let aliasFrequency = 0;
+
+            ctx.strokeStyle = '#362920';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(plotLeft, centerY);
+            ctx.lineTo(plotRight, centerY);
+            ctx.stroke();
+
+            if (!Number.isFinite(sampleRate)) {
+                el.sampleCountReadout.textContent = '—';
+                el.aliasFrequencyReadout.textContent = '—';
+                el.samplingNote.textContent = 'Enter a custom sample rate between 1 Hz and 1 GHz.';
+                ctx.fillStyle = '#e06d53';
+                ctx.font = '12px "IBM Plex Mono", monospace';
+                ctx.fillText('Invalid sample rate', plotLeft, 22);
+                canvas.setAttribute('aria-label', 'Invalid sample rate; enter a value from 1 hertz to 1 gigahertz.');
+                return;
+            }
+
+            if (frequency <= 0) {
+                el.sampleCountReadout.textContent = '∞';
+                el.aliasFrequencyReadout.textContent = '0 Hz (DC)';
+                el.samplingNote.textContent = 'At zero frequency, the signal is DC and has no oscillation to alias.';
+                canvas.setAttribute('aria-label', 'Zero-frequency DC signal; no aliasing.');
+            } else {
+                aliasFrequency = Math.abs(((frequency + nyquist) % sampleRate) - nyquist);
+                const samplesPerCycle = sampleRate / frequency;
+                el.sampleCountReadout.textContent = formatSamplesPerCycle(samplesPerCycle);
+                const aliasStatus = frequency > nyquist
+                    ? ' (ALIASED)'
+                    : frequency === nyquist
+                        ? ' (NYQUIST)'
+                        : '';
+                el.aliasFrequencyReadout.textContent = `${formatFreqAuto(aliasFrequency)}${aliasStatus}`;
+                el.samplingNote.textContent = frequency > nyquist
+                    ? `Above Nyquist (${formatFreqAuto(nyquist)}): the amber dashed trace shows the apparent ${formatFreqAuto(aliasFrequency)} alias. Only a subset of points is drawn when the rate is very high.`
+                    : frequency === nyquist
+                        ? `At Nyquist (${formatFreqAuto(nyquist)}): only two samples per cycle; phase can make the signal ambiguous.`
+                        : `Below Nyquist (${formatFreqAuto(nyquist)}): the signal is representable in ideal sampling. Only a subset of points is drawn when the rate is very high.`;
+                canvas.setAttribute('aria-label', `Wave at ${formatFreqAuto(frequency)} sampled at ${formatFreqAuto(sampleRate)}. ${el.samplingNote.textContent}`);
+            }
+
+            ctx.fillStyle = '#b5a393';
+            ctx.font = '9px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('CONTINUOUS SIGNAL', plotLeft, 14);
+            ctx.fillStyle = '#f97316';
+            ctx.fillText('SAMPLE POINTS', plotLeft + 142, 14);
+
+            const visibleCycles = frequency > 0 ? 2 : 0;
+            const phase = frequency > 0 ? state.phaseRad : 0;
+            ctx.strokeStyle = 'rgba(181, 163, 147, 0.48)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (let i = 0; i <= 240; i++) {
+                const fraction = i / 240;
+                const x = plotLeft + fraction * plotWidth;
+                const y = centerY - Math.sin(fraction * visibleCycles * Math.PI * 2 - phase) * amplitude;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            if (frequency >= nyquist && frequency > 0) {
+                const normalizedFrequency = frequency % sampleRate;
+                const aliasPhase = normalizedFrequency > nyquist ? phase + Math.PI : phase;
+                const aliasCycles = visibleCycles * aliasFrequency / frequency;
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                for (let i = 0; i <= 240; i++) {
+                    const fraction = i / 240;
+                    const x = plotLeft + fraction * plotWidth;
+                    const y = centerY - Math.sin(fraction * aliasCycles * Math.PI * 2 - aliasPhase) * amplitude;
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            if (frequency > 0) {
+                const estimatedSamples = visibleCycles * sampleRate / frequency;
+                const finiteSampleCount = Number.isFinite(estimatedSamples);
+                const pointsToDraw = finiteSampleCount
+                    ? Math.min(Math.floor(estimatedSamples), 180)
+                    : 180;
+                const stride = finiteSampleCount
+                    ? Math.max(1, Math.ceil(estimatedSamples / 180))
+                    : 1;
+                ctx.fillStyle = '#f97316';
+                for (let point = 0; point <= pointsToDraw; point++) {
+                    const fraction = finiteSampleCount
+                        ? estimatedSamples > 0
+                            ? Math.min(1, (point * stride) / estimatedSamples)
+                            : 0
+                        : point / pointsToDraw;
+                    const x = plotLeft + fraction * plotWidth;
+                    const y = centerY - Math.sin(fraction * visibleCycles * Math.PI * 2 - phase) * amplitude;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
         }
 
         function updateSpectrumAndDsp(f, lambda) {
@@ -977,15 +1301,14 @@
             }
             const samplesPerCycle = fs / f;
             const nyquist = fs / 2;
-            spcEl.textContent = samplesPerCycle >= 1000
-                ? samplesPerCycle.toLocaleString('en-US', { maximumFractionDigits: 1 })
-                : samplesPerCycle >= 1
-                    ? samplesPerCycle.toFixed(2)
-                    : samplesPerCycle.toFixed(4);
+            spcEl.textContent = formatSamplesPerCycle(samplesPerCycle);
 
             if (f < nyquist) {
                 nyqEl.textContent = `PASS (<${(nyquist / 1000).toFixed(2)}k)`;
                 nyqEl.className = 'text-[10px] text-[#e06d53]';
+            } else if (f === nyquist) {
+                nyqEl.textContent = 'AT NYQUIST';
+                nyqEl.className = 'text-[10px] text-amber-400';
             } else {
                 nyqEl.textContent = 'ALIAS (>NYQ)';
                 nyqEl.className = 'text-[10px] text-amber-400';
@@ -1041,14 +1364,23 @@
             return Math.min(4.0, Math.max(0.05, raw));
         }
 
+        let oscilloscopeFrameRequested = false;
+        function requestOscilloscopeFrame() {
+            if (oscilloscopeFrameRequested) return;
+            oscilloscopeFrameRequested = true;
+            requestAnimationFrame(timestamp => {
+                oscilloscopeFrameRequested = false;
+                drawOscilloscope(timestamp);
+            });
+        }
+
         /**
          * HTML5 Canvas Oscilloscope & Mechanical Transducer Renderer
          * Left Panel: Speaker Cone / Piston cross-section oscillating between -Xmax, 0, and +Xmax
          * Right Panel: Travelling Wave y(x, t) across 1 full wavelength λ & period T
          */
         function drawOscilloscope(timestamp) {
-            if (!state.lastFrameTime) state.lastFrameTime = timestamp;
-            const dt = (timestamp - state.lastFrameTime) / 1000;
+            const dt = state.lastFrameTime === null ? 0 : (timestamp - state.lastFrameTime) / 1000;
             state.lastFrameTime = timestamp;
 
             if (state.isPlaying) {
@@ -1062,15 +1394,17 @@
             const dpr = window.devicePixelRatio || 1;
             const w = Math.max(260, Math.floor(rect.width));
             const h = Math.max(180, Math.floor(rect.height));
+            const pixelWidth = Math.round(w * dpr);
+            const pixelHeight = Math.round(h * dpr);
 
-            if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-                canvas.width = w * dpr;
-                canvas.height = h * dpr;
+            if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+                canvas.width = pixelWidth;
+                canvas.height = pixelHeight;
             }
 
             const ctx = canvas.getContext('2d');
             ctx.save();
-            ctx.scale(dpr, dpr);
+            ctx.setTransform(pixelWidth / w, 0, 0, pixelHeight / h, 0, 0);
 
             // Clear background (Dark Warm-Espresso / Charcoal)
             ctx.fillStyle = '#140f0b';
@@ -1292,8 +1626,13 @@
             ctx.fill();
 
             ctx.restore();
-            requestAnimationFrame(drawOscilloscope);
+            if (state.isPlaying) requestOscilloscopeFrame();
         }
+
+        const scopeResizeObserver = new ResizeObserver(requestOscilloscopeFrame);
+        scopeResizeObserver.observe(el.scopeCanvas);
+        const sampleResizeObserver = new ResizeObserver(renderSamplingVisualizer);
+        sampleResizeObserver.observe(el.sampleCanvas);
 
         // Event Bindings
         el.mediumButtons.forEach(btn => {
@@ -1329,10 +1668,12 @@
             const val = parseFloat(e.target.value);
             if (!isNaN(val) && val > 0) {
                 state.velocity = val;
+                state.customVelocity = val;
                 if (state.medium !== 'custom') {
                     setMedium('custom');
+                } else {
+                    syncCalculations();
                 }
-                syncCalculations();
             }
         });
 
@@ -1367,15 +1708,18 @@
         // Oscilloscope Transport Controls
         el.playPauseBtn.addEventListener('click', () => {
             state.isPlaying = !state.isPlaying;
+            if (state.isPlaying) state.lastFrameTime = null;
             el.playPauseBtn.textContent = state.isPlaying ? 'PAUSE' : 'PLAY';
             el.playPauseBtn.className = state.isPlaying
                 ? 'px-2.5 py-1 bg-[#f97316]/15 border border-[#f97316] text-[#f97316] font-semibold hover:bg-[#f97316]/25 transition-colors'
                 : 'px-2.5 py-1 bg-amber-500/15 border border-amber-400 text-amber-400 font-semibold hover:bg-amber-500/25 transition-colors';
+            if (state.isPlaying) requestOscilloscopeFrame();
         });
 
         el.resetPhaseBtn.addEventListener('click', () => {
             state.phaseRad = 0;
             updatePhaseReadout();
+            requestOscilloscopeFrame();
         });
 
         el.simRateSelect.addEventListener('change', e => {
@@ -1389,7 +1733,24 @@
             const deg = parseFloat(e.target.value);
             state.phaseRad = (deg / 360) * Math.PI * 2;
             updatePhaseReadout();
+            requestOscilloscopeFrame();
         });
+
+        el.compareMediums.addEventListener('change', () => renderMediumComparison(state.freqHz));
+
+        el.sampleRateSelect.addEventListener('change', () => {
+            el.customSampleRateControl.classList.toggle('hidden', el.sampleRateSelect.value !== 'custom');
+            el.customSampleRateControl.classList.toggle('flex', el.sampleRateSelect.value === 'custom');
+            renderSamplingVisualizer();
+        });
+        el.customSampleRateInput.addEventListener('input', renderSamplingVisualizer);
+
+        document.getElementById('savePresetBtn').addEventListener('click', saveCurrentPreset);
+        document.getElementById('loadPresetBtn').addEventListener('click', loadSelectedPreset);
+        document.getElementById('deletePresetBtn').addEventListener('click', deleteSelectedPreset);
+        document.getElementById('shareScenarioBtn').addEventListener('click', copyShareLink);
+        document.getElementById('copyReportBtn').addEventListener('click', copyAnalysisReport);
+        document.getElementById('downloadReportBtn').addEventListener('click', downloadAnalysisCsv);
 
         // Quick Preset Loader
         window.applyFreqPreset = function(val, unitMult, mediumKey) {
@@ -1419,20 +1780,23 @@
         };
 
         // Clipboard helpers
-        window.copyText = function(text) {
+        window.copyText = function(text, successMessage) {
             const ta = document.createElement('textarea');
             ta.value = text;
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
             document.body.appendChild(ta);
             ta.select();
+            let copied = false;
             try {
-                document.execCommand('copy');
-                showToast(`COPIED: ${text}`);
-            } catch (err) {
-                showToast('COPY FAILED');
+                copied = document.execCommand('copy');
+            } catch (error) {
+                copied = false;
+            } finally {
+                document.body.removeChild(ta);
             }
-            document.body.removeChild(ta);
+            showToast(copied ? (successMessage || `COPIED: ${text}`) : 'COPY FAILED — CHECK BROWSER PERMISSIONS');
+            return copied;
         };
 
         window.copyField = function(field) {
@@ -1459,11 +1823,306 @@
             }, 2000);
         }
 
+        const PRESET_STORAGE_KEY = 'wavefreqdistancetime.presets.v1';
+
+        function getCurrentScenario() {
+            return {
+                medium: state.medium,
+                temperatureC: state.tempC,
+                customVelocity: state.customVelocity,
+                frequencyHz: state.freqHz,
+                frequencyUnit: el.freqUnit.value,
+                wavelengthUnit: el.waveUnit.value,
+                periodUnit: el.periodUnit.value,
+                phaseRad: state.phaseRad,
+                comparisonMedia: Array.from(el.compareMediums.querySelectorAll('input:checked'))
+                    .map(input => input.value),
+                sampleRate: el.sampleRateSelect.value,
+                customSampleRate: el.customSampleRateInput.value
+            };
+        }
+
+        function isSelectOption(select, value) {
+            return Array.from(select.options).some(option => option.value === String(value));
+        }
+
+        function applyScenario(scenario) {
+            if (!scenario || !Object.prototype.hasOwnProperty.call(MEDIA, scenario.medium)) return false;
+            const frequencyHz = Number(scenario.frequencyHz);
+            if (!Number.isFinite(frequencyHz) || frequencyHz < 0) return false;
+
+            if (Number.isFinite(Number(scenario.temperatureC))) {
+                state.tempC = Math.max(-50, Math.min(100, Number(scenario.temperatureC)));
+                el.tempInput.value = state.tempC;
+                el.tempSlider.value = Math.max(-20, Math.min(50, state.tempC));
+            }
+            if (scenario.customVelocity !== undefined) {
+                const customVelocity = Number(scenario.customVelocity);
+                if (!Number.isFinite(customVelocity) || customVelocity <= 0) return false;
+                state.customVelocity = customVelocity;
+            }
+            if (scenario.medium === 'custom' && state.customVelocity <= 0) return false;
+
+            if (isSelectOption(el.freqUnit, scenario.frequencyUnit)) {
+                el.freqUnit.value = scenario.frequencyUnit;
+            }
+            if (isSelectOption(el.waveUnit, scenario.wavelengthUnit)) {
+                el.waveUnit.value = scenario.wavelengthUnit;
+            }
+            if (isSelectOption(el.periodUnit, scenario.periodUnit)) {
+                el.periodUnit.value = scenario.periodUnit;
+            }
+
+            setMedium(scenario.medium);
+            state.lastEdited = 'freq';
+            const frequencyMultiplier = Number(el.freqUnit.value);
+            el.freqInput.value = frequencyHz === 0
+                ? '0'
+                : formatInputNumber(frequencyHz / frequencyMultiplier);
+
+            if (Array.isArray(scenario.comparisonMedia)) {
+                const selectedMedia = new Set(scenario.comparisonMedia.filter(key =>
+                    Object.prototype.hasOwnProperty.call(MEDIA, key)
+                ));
+                el.compareMediums.querySelectorAll('input').forEach(input => {
+                    input.checked = selectedMedia.has(input.value);
+                });
+            }
+
+            if (isSelectOption(el.sampleRateSelect, scenario.sampleRate)) {
+                el.sampleRateSelect.value = scenario.sampleRate;
+            }
+            if (scenario.customSampleRate !== undefined) {
+                el.customSampleRateInput.value = scenario.customSampleRate;
+            }
+            el.customSampleRateControl.classList.toggle('hidden', el.sampleRateSelect.value !== 'custom');
+            el.customSampleRateControl.classList.toggle('flex', el.sampleRateSelect.value === 'custom');
+
+            const phase = Number(scenario.phaseRad);
+            if (Number.isFinite(phase)) {
+                state.phaseRad = ((phase % (Math.PI * 2)) + (Math.PI * 2)) % (Math.PI * 2);
+            }
+            syncCalculations();
+            requestOscilloscopeFrame();
+            return true;
+        }
+
+        function restoreScenarioFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            if (!params.has('f')) return;
+
+            const comparisonMedia = params.has('cmp') ? params.get('cmp').split(',') : undefined;
+            const scenario = {
+                medium: params.get('medium') || 'air',
+                temperatureC: params.has('temp') ? Number(params.get('temp')) : state.tempC,
+                customVelocity: params.has('v') ? Number(params.get('v')) : state.customVelocity,
+                frequencyHz: Number(params.get('f')),
+                frequencyUnit: params.get('fu') || el.freqUnit.value,
+                wavelengthUnit: params.get('wu') || el.waveUnit.value,
+                periodUnit: params.get('tu') || el.periodUnit.value,
+                phaseRad: params.has('phase') ? Number(params.get('phase')) : state.phaseRad,
+                comparisonMedia,
+                sampleRate: params.get('fs') || el.sampleRateSelect.value,
+                customSampleRate: params.get('cfs') || el.customSampleRateInput.value
+            };
+            if (!applyScenario(scenario)) showToast('SHARE LINK CONTAINS INVALID SETTINGS');
+        }
+
+        function readSavedPresets() {
+            const stored = localStorage.getItem(PRESET_STORAGE_KEY);
+            if (!stored) return [];
+            const presets = JSON.parse(stored);
+            if (!Array.isArray(presets) || !presets.every(preset =>
+                preset && typeof preset.name === 'string' && preset.settings
+            )) {
+                throw new Error('Saved preset data is invalid.');
+            }
+            return presets;
+        }
+
+        function populateSavedPresets(selectedName) {
+            try {
+                const presets = readSavedPresets();
+                el.savedPresetSelect.replaceChildren(new Option('Select a saved preset', ''));
+                presets.forEach(preset => {
+                    const option = new Option(preset.name, preset.name);
+                    el.savedPresetSelect.add(option);
+                });
+                if (selectedName && presets.some(preset => preset.name === selectedName)) {
+                    el.savedPresetSelect.value = selectedName;
+                }
+            } catch (error) {
+                showToast(`PRESET STORAGE ERROR: ${error.message}`);
+            }
+        }
+
+        function saveCurrentPreset() {
+            const name = el.presetNameInput.value.trim();
+            if (!name) {
+                showToast('ENTER A NAME FOR THIS PRESET');
+                el.presetNameInput.focus();
+                return;
+            }
+
+            try {
+                const presets = readSavedPresets();
+                const existingIndex = presets.findIndex(preset => preset.name === name);
+                const preset = { name, settings: getCurrentScenario() };
+                if (existingIndex >= 0) presets[existingIndex] = preset;
+                else presets.push(preset);
+                localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(presets));
+                populateSavedPresets(name);
+                showToast(existingIndex >= 0 ? `UPDATED PRESET: ${name}` : `SAVED PRESET: ${name}`);
+            } catch (error) {
+                showToast(`PRESET SAVE FAILED: ${error.message}`);
+            }
+        }
+
+        function loadSelectedPreset() {
+            const name = el.savedPresetSelect.value;
+            try {
+                const preset = readSavedPresets().find(item => item.name === name);
+                if (!preset) {
+                    showToast('SELECT A SAVED PRESET FIRST');
+                    return;
+                }
+                if (!applyScenario(preset.settings)) {
+                    showToast('PRESET DATA IS INVALID');
+                    return;
+                }
+                el.presetNameInput.value = preset.name;
+                showToast(`LOADED PRESET: ${preset.name}`);
+            } catch (error) {
+                showToast(`PRESET LOAD FAILED: ${error.message}`);
+            }
+        }
+
+        function deleteSelectedPreset() {
+            const name = el.savedPresetSelect.value;
+            if (!name) {
+                showToast('SELECT A PRESET TO DELETE');
+                return;
+            }
+            try {
+                const remaining = readSavedPresets().filter(preset => preset.name !== name);
+                localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(remaining));
+                populateSavedPresets();
+                showToast(`DELETED PRESET: ${name}`);
+            } catch (error) {
+                showToast(`PRESET DELETE FAILED: ${error.message}`);
+            }
+        }
+
+        async function copyShareLink() {
+            const url = new URL(window.location.href.startsWith('file:')
+                ? 'https://rvx.github.io/wavefreqdistancetime/wavefreqdistancetime.html'
+                : window.location.href);
+            const scenario = getCurrentScenario();
+            url.searchParams.set('medium', scenario.medium);
+            url.searchParams.set('temp', String(scenario.temperatureC));
+            url.searchParams.set('f', String(scenario.frequencyHz));
+            url.searchParams.set('fu', scenario.frequencyUnit);
+            url.searchParams.set('wu', scenario.wavelengthUnit);
+            url.searchParams.set('tu', scenario.periodUnit);
+            url.searchParams.set('phase', String(scenario.phaseRad));
+            url.searchParams.set('cmp', scenario.comparisonMedia.join(','));
+            url.searchParams.set('fs', scenario.sampleRate);
+            url.searchParams.set('cfs', scenario.customSampleRate);
+            if (scenario.medium === 'custom') {
+                url.searchParams.set('v', String(scenario.customVelocity));
+            } else {
+                url.searchParams.delete('v');
+            }
+
+            try {
+                await navigator.clipboard.writeText(url.toString());
+                showToast('SHARE LINK COPIED');
+            } catch (error) {
+                copyText(url.toString(), 'SHARE LINK COPIED');
+            }
+        }
+
+        function getAnalysisRows() {
+            const rows = [
+                ['Scenario', 'Medium', MEDIA[state.medium].label],
+                ['Scenario', 'Propagation speed', state.velocity, 'm/s'],
+                ['Scenario', 'Air temperature', state.tempC, '°C'],
+                ['Wave', 'Frequency', state.freqHz, 'Hz'],
+                ['Wave', 'Wavelength', state.wavelengthM, 'm'],
+                ['Wave', 'Period', state.periodS, 's'],
+                ['Wave', 'Phase', state.phaseRad * 180 / Math.PI, 'degrees'],
+                ['Wave', 'Angular frequency', state.freqHz * 2 * Math.PI, 'rad/s'],
+                ['Wave', 'Wavenumber', state.wavelengthM > 0 ? 2 * Math.PI / state.wavelengthM : 0, 'rad/m']
+            ];
+            const sampleRate = getSampleRateHz();
+            if (Number.isFinite(sampleRate)) {
+                const nyquist = sampleRate / 2;
+                const alias = state.freqHz > 0
+                    ? Math.abs(((state.freqHz + nyquist) % sampleRate) - nyquist)
+                    : 0;
+                rows.push(['Sampling', 'Sample rate', sampleRate, 'Hz']);
+                rows.push(['Sampling', 'Samples per cycle', state.freqHz > 0 ? sampleRate / state.freqHz : 'infinite']);
+                rows.push(['Sampling', 'Nyquist frequency', nyquist, 'Hz']);
+                rows.push(['Sampling', 'Aliased frequency', alias, 'Hz']);
+            }
+            rows.push(['Comparison', 'Medium', 'Speed (m/s)', 'Wavelength']);
+            Array.from(el.compareMediums.querySelectorAll('input:checked')).forEach(input => {
+                const velocity = getMediumVelocity(input.value);
+                rows.push([
+                    'Comparison',
+                    MEDIA[input.value].label,
+                    velocity,
+                    state.freqHz > 0 ? velocity / state.freqHz : 'undefined'
+                ]);
+            });
+            FRACTION_ROWS.forEach(fraction => {
+                rows.push([
+                    'Wavelength fraction',
+                    fraction.label,
+                    state.wavelengthM * fraction.mult,
+                    'm'
+                ]);
+            });
+            return rows;
+        }
+
+        function buildAnalysisReport() {
+            return getAnalysisRows().map(row => row.join('\t')).join('\n');
+        }
+
+        function copyAnalysisReport() {
+            copyText(buildAnalysisReport(), 'REPORT COPIED TO CLIPBOARD');
+        }
+
+        function downloadAnalysisCsv() {
+            try {
+                const rows = [['Section', 'Measurement', 'Value', 'Unit'], ...getAnalysisRows()];
+                const csv = rows.map(row => row.map(value => {
+                    const text = String(value ?? '');
+                    return `"${text.replace(/"/g, '""')}"`;
+                }).join(',')).join('\r\n');
+                const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+                const downloadUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = downloadUrl;
+                link.download = 'wave-analysis.csv';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+                showToast('DOWNLOADED WAVE-ANALYSIS.CSV');
+            } catch (error) {
+                showToast(`CSV EXPORT FAILED: ${error.message}`);
+            }
+        }
+
         // Boot Instrument
         window.onload = function() {
             setMedium('air');
+            restoreScenarioFromUrl();
             syncCalculations();
-            requestAnimationFrame(drawOscilloscope);
+            populateSavedPresets();
+            requestOscilloscopeFrame();
         };
     </script>
 </body>
