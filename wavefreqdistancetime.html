@@ -180,7 +180,7 @@
 
     <!-- 1. TOP UNIFIED TELEMETRY & MEDIUM BAR (Full-Width 100vw, Compact Single-Row on Desktop) -->
     <header class="app-header w-full border-b border-[#362920] bg-[#1c1611] shrink-0 z-30">
-        <div class="w-full px-2.5 sm:px-3.5 py-1.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
+        <div class="w-full px-2.5 sm:px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
             
             <!-- Left: Instrument Badge & Title -->
             <div class="flex w-full min-w-0 items-center gap-2 sm:w-auto">
@@ -211,6 +211,23 @@
                     <input id="tempInput" type="number" min="-20" max="50" step="0.5" value="20" class="w-11 bg-[#120e0b] border border-[#4a382b] px-1 py-0 text-right font-mono text-[11px] text-amber-400 tabular-nums focus:outline-none focus:border-[#f97316]">
                     <span class="text-[10px] font-mono text-[#b5a393]">°C</span>
                 </div>
+
+                <fieldset id="seawaterControl" class="hidden flex-wrap items-center gap-2 min-w-0 border border-[#362920] p-2 text-[10px] font-mono">
+                    <legend class="text-[#b5a393]">SEAWATER CONDITIONS</legend>
+                    <label class="flex items-center gap-1">Region
+                        <select id="oceanSelect" class="min-w-0 bg-[#120e0b] border border-[#4a382b] p-1"></select>
+                    </label>
+                    <label class="flex items-center gap-1">Water °C
+                        <input id="waterTempInput" type="number" min="-2" max="35" step="any" value="15" class="w-16 border border-[#4a382b] p-1">
+                    </label>
+                    <label class="flex items-center gap-1">Salinity (‰)
+                        <input id="salinityInput" type="number" min="0" max="42" step="any" value="35" class="w-16 border border-[#4a382b] p-1">
+                    </label>
+                    <label class="flex items-center gap-1">Depth (m)
+                        <input id="waterDepthInput" type="number" min="0" max="4000" step="any" value="0" class="w-20 border border-[#4a382b] p-1">
+                    </label>
+                    <p class="w-full text-[#b5a393]">Illustrative presets, not live data. Coppens estimate: −2–35 °C, 0–42‰, 0–4,000 m; liquid water only.</p>
+                </fieldset>
 
                 <!-- Direct Velocity Input (m/s) -->
                 <div class="flex items-center gap-1.5 bg-[#231b15] border border-[#362920] px-2 py-0.5">
@@ -619,6 +636,7 @@
                 </table>
             </div>
             <p class="mt-1.5 text-[9px] text-[#8b98a9]">Reference speeds are approximate; custom uses your saved custom speed. Period depends on frequency, not medium.</p>
+            <p class="mt-1.5 text-[9px] text-[#8b98a9]">Ocean rows show their own temperature, salinity, and depth. Select SEAWATER and a region above to edit its conditions.</p>
         </article>
 
         <article class="bg-[#1c1611] border border-[#362920] p-2.5 min-w-0">
@@ -700,8 +718,7 @@
             },
             seawater: {
                 label: 'Seawater',
-                velocity: 1500,
-                shortNote: 'SEAWATER SONAR REF (1,500 m/s)'
+                water: { temperatureC: 15, salinity: 35, depthM: 0 }
             },
             steel: {
                 label: 'Steel',
@@ -720,6 +737,22 @@
             }
         };
 
+        // Illustrative surface scenarios, not basin averages or live observations.
+        const OCEAN_PRESETS = [
+            ['pacific', 'Pacific Ocean', 15, 34.5],
+            ['atlantic', 'Atlantic Ocean', 15, 35.5],
+            ['indian', 'Indian Ocean', 25, 35],
+            ['arctic', 'Arctic Ocean', -1, 30],
+            ['southern', 'Southern Ocean', 2, 34],
+            ['mediterranean', 'Mediterranean Sea', 20, 38],
+            ['baltic', 'Baltic Sea', 10, 7],
+            ['redsea', 'Red Sea', 28, 40],
+            ['blacksea', 'Black Sea', 15, 18]
+        ];
+        OCEAN_PRESETS.forEach(([key, label, temperatureC, salinity]) => {
+            MEDIA[key] = { label, water: { temperatureC, salinity, depthM: 0 } };
+        });
+
         const FRACTION_ROWS = [
             { mult: 1.0,   label: '1 λ',    title: 'Full Wavelength (1 Cycle)' },
             { mult: 0.5,   label: 'λ / 2',  title: 'Half-Wave Dipole / Room Axial Mode' },
@@ -735,6 +768,7 @@
             tempC: 20,
             velocity: 343.21,      // m/s
             customVelocity: 343.21,
+            waterConditions: {},
             freqHz: 1.0,           // Hz
             wavelengthM: 343.21,   // m
             periodS: 1.0,          // s
@@ -755,6 +789,11 @@
             tempSlider: document.getElementById('tempSlider'),
             tempInput: document.getElementById('tempInput'),
             velocityInput: document.getElementById('velocityInput'),
+            seawaterControl: document.getElementById('seawaterControl'),
+            oceanSelect: document.getElementById('oceanSelect'),
+            waterTempInput: document.getElementById('waterTempInput'),
+            salinityInput: document.getElementById('salinityInput'),
+            waterDepthInput: document.getElementById('waterDepthInput'),
 
             freqInput: document.getElementById('freqInput'),
             freqUnit: document.getElementById('freqUnit'),
@@ -825,6 +864,35 @@
         function calcAirVelocity(tempC) {
             const safeT = Math.max(-273.15, tempC);
             return 331.3 * Math.sqrt(1 + safeT / 273.15);
+        }
+
+        function getWaterConditions(key) {
+            return state.waterConditions[key] || MEDIA[key].water;
+        }
+
+        function isValidWaterConditions(conditions) {
+            return conditions && Number.isFinite(conditions.temperatureC)
+                && conditions.temperatureC >= -2 && conditions.temperatureC <= 35
+                && Number.isFinite(conditions.salinity)
+                && conditions.salinity >= 0 && conditions.salinity <= 42
+                && Number.isFinite(conditions.depthM)
+                && conditions.depthM >= 0 && conditions.depthM <= 4000;
+        }
+
+        function calcSeawaterVelocity({ temperatureC, salinity, depthM }) {
+            // Coppens (1981): temperature in tens of °C, depth in km.
+            const t = temperatureC / 10;
+            const d = depthM / 1000;
+            const s = salinity - 35;
+            return 1449.05 + 45.7 * t - 5.21 * t * t + 0.23 * t * t * t
+                + (1.333 - 0.126 * t + 0.009 * t * t) * s
+                + (16.23 + 0.253 * t) * d + (0.213 - 0.1 * t) * d * d
+                + (0.016 + 0.0002 * s) * s * t * d;
+        }
+
+        function formatWaterConditions(key) {
+            const water = getWaterConditions(key);
+            return `${water.temperatureC}°C / ${water.salinity}‰ / ${water.depthM} m`;
         }
 
         // Clean number formatter for input boxes
@@ -900,8 +968,12 @@
         // Medium Selector Handler
         function setMedium(mediumKey) {
             state.medium = mediumKey;
+            const isSeawater = Boolean(MEDIA[mediumKey].water);
+            el.seawaterControl.classList.toggle('hidden', !isSeawater);
+            el.seawaterControl.classList.toggle('flex', isSeawater);
             el.mediumButtons.forEach(btn => {
-                const active = btn.dataset.medium === mediumKey;
+                const active = btn.dataset.medium === mediumKey
+                    || (btn.dataset.medium === 'seawater' && isSeawater);
                 btn.className = active
                     ? 'medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#f97316] bg-[#f97316]/15 text-[#f97316] font-semibold'
                     : 'medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]';
@@ -911,6 +983,15 @@
                 el.airTempControl.classList.remove('hidden');
                 el.mediumNoteText.textContent = `AIR @ ${state.tempC}°C`;
                 state.velocity = calcAirVelocity(state.tempC);
+            } else if (isSeawater) {
+                el.airTempControl.classList.add('hidden');
+                el.oceanSelect.value = mediumKey;
+                const water = getWaterConditions(mediumKey);
+                el.waterTempInput.value = water.temperatureC;
+                el.salinityInput.value = water.salinity;
+                el.waterDepthInput.value = water.depthM;
+                el.mediumNoteText.textContent = `${MEDIA[mediumKey].label} @ ${formatWaterConditions(mediumKey)}`;
+                state.velocity = calcSeawaterVelocity(water);
             } else if (mediumKey === 'custom') {
                 el.airTempControl.classList.add('hidden');
                 el.mediumNoteText.textContent = MEDIA.custom.shortNote;
@@ -921,6 +1002,7 @@
                 state.velocity = MEDIA[mediumKey].velocity;
             }
 
+            el.mediumNoteText.title = el.mediumNoteText.textContent;
             el.velocityInput.value = Number(state.velocity.toFixed(4));
             syncCalculations();
         }
@@ -1063,6 +1145,7 @@
         function getMediumVelocity(mediumKey) {
             if (mediumKey === 'air') return calcAirVelocity(state.tempC);
             if (mediumKey === 'custom') return state.customVelocity;
+            if (MEDIA[mediumKey].water) return calcSeawaterVelocity(getWaterConditions(mediumKey));
             return MEDIA[mediumKey].velocity;
         }
 
@@ -1079,7 +1162,7 @@
                 const wavelength = frequencyHz > 0 ? formatMetricAuto(velocity / frequencyHz) : '—';
                 const period = frequencyHz > 0 ? formatTimeAuto(1 / frequencyHz) : '—';
                 return `<tr>
-                    <td class="py-1 px-2">${MEDIA[mediumKey].label}</td>
+                    <td class="py-1 px-2">${MEDIA[mediumKey].label}${MEDIA[mediumKey].water ? `<br><span class="text-[#b5a393]">${formatWaterConditions(mediumKey)}</span>` : ''}</td>
                     <td class="py-1 px-2 text-right">${velocity.toLocaleString('en-US', { maximumSignificantDigits: 10 })}</td>
                     <td class="py-1 px-2 text-right">${wavelength}</td>
                     <td class="py-1 px-2 text-right">${period}</td>
@@ -1635,6 +1718,34 @@
         sampleResizeObserver.observe(el.sampleCanvas);
 
         // Event Bindings
+        ['seawater', ...OCEAN_PRESETS.map(preset => preset[0])].forEach(key => {
+            el.oceanSelect.add(new Option(MEDIA[key].label, key));
+            if (key === 'seawater') return;
+            const label = document.createElement('label');
+            label.className = 'inline-flex items-center gap-1';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.value = key;
+            label.append(input, document.createTextNode(` ${MEDIA[key].label}`));
+            el.compareMediums.append(label);
+        });
+        el.oceanSelect.addEventListener('change', () => setMedium(el.oceanSelect.value));
+        [el.waterTempInput, el.salinityInput, el.waterDepthInput].forEach(input => {
+            input.addEventListener('change', () => {
+                const conditions = {
+                    temperatureC: el.waterTempInput.valueAsNumber,
+                    salinity: el.salinityInput.valueAsNumber,
+                    depthM: el.waterDepthInput.valueAsNumber
+                };
+                if (!isValidWaterConditions(conditions)) {
+                    showToast('WATER: USE −2–35 °C, 0–42‰ SALINITY AND 0–4,000 m DEPTH');
+                    setMedium(state.medium);
+                    return;
+                }
+                state.waterConditions[state.medium] = conditions;
+                setMedium(state.medium);
+            });
+        });
         el.mediumButtons.forEach(btn => {
             btn.addEventListener('click', () => setMedium(btn.dataset.medium));
         });
@@ -1830,6 +1941,7 @@
                 medium: state.medium,
                 temperatureC: state.tempC,
                 customVelocity: state.customVelocity,
+                waterConditions: state.waterConditions,
                 frequencyHz: state.freqHz,
                 frequencyUnit: el.freqUnit.value,
                 wavelengthUnit: el.waveUnit.value,
@@ -1850,6 +1962,12 @@
             if (!scenario || !Object.prototype.hasOwnProperty.call(MEDIA, scenario.medium)) return false;
             const frequencyHz = Number(scenario.frequencyHz);
             if (!Number.isFinite(frequencyHz) || frequencyHz < 0) return false;
+            const waterConditions = scenario.waterConditions === undefined ? {} : scenario.waterConditions;
+            if (!waterConditions || typeof waterConditions !== 'object' || Array.isArray(waterConditions)
+                || !Object.entries(waterConditions).every(([key, conditions]) =>
+                    Object.prototype.hasOwnProperty.call(MEDIA, key)
+                    && MEDIA[key].water && isValidWaterConditions(conditions))) return false;
+            state.waterConditions = waterConditions;
 
             if (Number.isFinite(Number(scenario.temperatureC))) {
                 state.tempC = Math.max(-50, Math.min(100, Number(scenario.temperatureC)));
@@ -1911,8 +2029,18 @@
             const params = new URLSearchParams(window.location.search);
             if (!params.has('f')) return;
 
+            let waterConditions = {};
+            if (params.has('water')) {
+                try {
+                    waterConditions = JSON.parse(params.get('water'));
+                } catch (error) {
+                    showToast('SHARE LINK CONTAINS INVALID WATER SETTINGS');
+                    return;
+                }
+            }
             const comparisonMedia = params.has('cmp') ? params.get('cmp').split(',') : undefined;
             const scenario = {
+                waterConditions,
                 medium: params.get('medium') || 'air',
                 temperatureC: params.has('temp') ? Number(params.get('temp')) : state.tempC,
                 customVelocity: params.has('v') ? Number(params.get('v')) : state.customVelocity,
@@ -2028,6 +2156,7 @@
             url.searchParams.set('cmp', scenario.comparisonMedia.join(','));
             url.searchParams.set('fs', scenario.sampleRate);
             url.searchParams.set('cfs', scenario.customSampleRate);
+            url.searchParams.set('water', JSON.stringify(scenario.waterConditions));
             if (scenario.medium === 'custom') {
                 url.searchParams.set('v', String(scenario.customVelocity));
             } else {
@@ -2055,6 +2184,17 @@
                 ['Wave', 'Wavenumber', state.wavelengthM > 0 ? 2 * Math.PI / state.wavelengthM : 0, 'rad/m']
             ];
             const sampleRate = getSampleRateHz();
+            const waterMedia = new Set([
+                state.medium,
+                ...Array.from(el.compareMediums.querySelectorAll('input:checked')).map(input => input.value)
+            ]);
+            waterMedia.forEach(key => {
+                if (!MEDIA[key].water) return;
+                const water = getWaterConditions(key);
+                rows.push([MEDIA[key].label, 'Water temperature', water.temperatureC, '°C']);
+                rows.push([MEDIA[key].label, 'Salinity', water.salinity, 'parts per thousand']);
+                rows.push([MEDIA[key].label, 'Depth', water.depthM, 'm']);
+            });
             if (Number.isFinite(sampleRate)) {
                 const nyquist = sampleRate / 2;
                 const alias = state.freqHz > 0
