@@ -2,6 +2,10 @@
 
 A browser-based wave propagation and transducer analyzer. Explore how frequency, wavelength, period, and propagation speed relate across sound, materials, and radio frequencies—with synchronized calculations, an animated wave scope, and practical reference tables.
 
+![Wave analyzer showing the calculator, transducer and wave scope, and timing and wavelength tables](./WAVE.png)
+
+*Example: a 0.5 Hz wave in air at 20 °C has a period of 2 seconds and a wavelength of about 686.43 m.*
+
 ## Open the instrument
 
 Open [`wavefreqdistancetime.html`](./wavefreqdistancetime.html) in a modern browser. There is no build step, installation, or server required.
@@ -88,3 +92,16 @@ The repository root does not currently have an `index.html`, so use the full pag
 
 - `wavefreqdistancetime.html` — the complete single-file application (HTML, CSS, and JavaScript).
 - `README.md` — project overview and usage guide.
+
+## Authorship and license
+
+Created by **Victor Mazon Gardoqui**. Copyright (c) 2010-2026 Victor Mazon Gardoqui.
+
+Unless otherwise noted, this project is released under the [Creative Commons
+Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)](./LICENSE).
+When sharing or adapting it, credit the author, link to the license, indicate
+changes, and share adaptations under the same license.
+
+CC BY-SA is designed for creative works rather than software. This project uses
+it in accordance with the author's preference; software projects seeking a
+software-specific license may prefer a license such as GPL-3.0-or-later.
