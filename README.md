@@ -20,12 +20,15 @@ Open [`wavefreqdistancetime.html`](./wavefreqdistancetime.html) in a modern brow
 - **DSP reference:** Below the fractional wavelength matrix, see frequency-band classification, wavenumber, and sample counts at 44.1, 48, and 96 kHz.
 - **Medium comparison:** Compare speed, wavelength, and period across selected media at the same frequency.
 - **Wave scope:** Animate the wave and transducer phase; pause, reset, change visual speed, or scrub through 0°–360°.
+- **Wavelength in context:** The scope labels the distance of one wavelength and automatically shows three nearby reference sizes, from a sand grain or person to a building or mountain range. Each card gives an illustrative dimension and the ratio **wavelength / reference dimension**. Icons and the wave drawing are not to physical scale; reference sizes are examples, not measurements of specific objects.
 - **Sampling visualizer:** Choose a standard or custom sample rate (1 Hz–1 GHz), see sample points, and inspect the apparent alias frequency.
 - **Save and share:** Save named presets in this browser, or copy a link that restores the current medium, values, units, phase, comparisons, and sample rate.
 - **Copy and export:** Copy readings or a tab-separated report, and download the analysis as `wave-analysis.csv`.
 - **Reference tables:** Expand **Reference tables: timing, wavelength & DSP** below the scope to see cycle timing, wavelength fractions, and DSP telemetry. The section is collapsed by default.
 
 The scope speed affects only the illustration; it is not a real-time physical simulation and produces no sound. Saved presets stay in the current browser and are not synced. On phones, the page scrolls vertically and wide tables can scroll horizontally.
+
+The centered header groups the logo, title, medium choices, and frequency presets. Temperature and phase use larger slider handles; the main workspace prioritizes the three numeric inputs beside the waveform, with reference details kept collapsed.
 
 ## Reference speeds
 
