@@ -143,8 +143,35 @@
             background: #4a382b;
         }
 
+        .app-header .preset-btn {
+            min-width: 44px;
+            min-height: 44px;
+            padding: 4px 12px;
+            border: 1px solid #6b5342;
+            background: #231b15;
+            color: #f3ebe1;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .app-header .preset-btn:hover {
+            border-color: #f97316;
+            background: #342419;
+        }
+        .app-header .preset-btn[aria-pressed="true"] {
+            border-color: #f97316;
+            background: #f97316;
+            color: #120e0b;
+        }
+        .app-header .preset-btn.rf-preset {
+            color: #fcd34d;
+        }
+        .app-header .preset-btn:focus-visible,
+        .reference-tables summary:focus-visible {
+            outline: 2px solid #fcd34d;
+            outline-offset: 2px;
+        }
+
         @media (max-width: 640px) {
-            .app-header button,
             .app-header select,
             .app-header input[type=number] {
                 min-height: 36px;
@@ -178,32 +205,45 @@
             <span id="toastMessage">READY</span>
     </div>
 
-    <!-- 1. TOP UNIFIED TELEMETRY & MEDIUM BAR (Full-Width 100vw, Compact Single-Row on Desktop) -->
     <header class="app-header w-full border-b border-[#362920] bg-[#1c1611] shrink-0 z-30">
-        <div class="w-full px-2.5 sm:px-3.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
-            
-            <!-- Left: Instrument Badge & Title -->
-            <div class="flex w-full min-w-0 items-center gap-2 sm:w-auto">
+        <div class="w-full px-3 py-4 flex flex-col items-center text-center gap-3">
+            <div class="flex flex-wrap justify-center items-center gap-2">
                 <div class="px-1.5 py-0.5 bg-[#231b15] border border-[#4a382b] font-mono text-[11px] font-bold tracking-wider text-[#f97316]">
                     SYS // λ·T·f
                 </div>
-                <h1 class="min-w-0 flex-1 text-[10px] sm:text-xs font-mono font-bold tracking-wide uppercase text-[#f3ebe1]">
+                <h1 class="text-lg sm:text-2xl font-mono font-bold tracking-wide uppercase text-[#f3ebe1]">
                     WAVE PROPAGATION &amp; TRANSDUCER ANALYZER
                 </h1>
             </div>
 
-            <!-- Center: Medium Selector Pills, Temperature Control & Velocity Input -->
-            <div class="flex flex-wrap items-center gap-1.5">
-                <div class="flex flex-wrap items-center gap-1" id="mediumPresets">
-                    <button type="button" data-medium="air" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#f97316] bg-[#f97316]/15 text-[#f97316] font-semibold">AIR</button>
-                    <button type="button" data-medium="light" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">VACUUM/RF</button>
-                    <button type="button" data-medium="water" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">WATER</button>
-                    <button type="button" data-medium="seawater" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">SEAWATER</button>
-                    <button type="button" data-medium="steel" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">STEEL</button>
-                    <button type="button" data-medium="oak" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">OAK</button>
-                    <button type="button" data-medium="custom" class="medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]">CUSTOM</button>
+            <div role="group" aria-labelledby="mediumPresetLabel" class="font-mono">
+                <div id="mediumPresetLabel" class="mb-1 text-xs font-semibold tracking-wider text-[#e7d6c6]">PROPAGATION MEDIUM</div>
+                <div class="flex flex-wrap justify-center gap-1.5" id="mediumPresets">
+                    <button type="button" data-medium="air" class="medium-btn preset-btn" aria-pressed="true">AIR</button>
+                    <button type="button" data-medium="light" class="medium-btn preset-btn" aria-pressed="false">VACUUM/RF</button>
+                    <button type="button" data-medium="water" class="medium-btn preset-btn" aria-pressed="false">FRESH WATER</button>
+                    <button type="button" data-medium="seawater" class="medium-btn preset-btn" aria-pressed="false">SEAWATER</button>
+                    <button type="button" data-medium="steel" class="medium-btn preset-btn" aria-pressed="false">STEEL</button>
+                    <button type="button" data-medium="oak" class="medium-btn preset-btn" aria-pressed="false">OAK</button>
+                    <button type="button" data-medium="custom" class="medium-btn preset-btn" aria-pressed="false">CUSTOM</button>
                 </div>
+            </div>
 
+            <div role="group" aria-labelledby="frequencyPresetLabel" aria-describedby="frequencyPresetNote" class="font-mono">
+                <div id="frequencyPresetLabel" class="mb-1 text-xs font-semibold tracking-wider text-[#e7d6c6]">FREQUENCY PRESETS</div>
+                <div class="flex flex-wrap justify-center gap-1.5">
+                    <button type="button" onclick="applyFreqPreset(1, '1', 'air')" class="preset-btn">1 Hz</button>
+                    <button type="button" onclick="applyFreqPreset(20, '1', 'air')" class="preset-btn">20 Hz</button>
+                    <button type="button" onclick="applyFreqPreset(40, '1', 'air')" class="preset-btn">40 Hz</button>
+                    <button type="button" onclick="applyFreqPreset(100, '1', 'air')" class="preset-btn">100 Hz</button>
+                    <button type="button" onclick="applyFreqPreset(1, '1e3', 'air')" class="preset-btn">1 kHz</button>
+                    <button type="button" onclick="applyFreqPreset(10, '1e3', 'air')" class="preset-btn">10 kHz</button>
+                    <button type="button" onclick="applyFreqPreset(2.4, '1e9', 'light')" class="preset-btn rf-preset">2.4 GHz</button>
+                </div>
+                <p id="frequencyPresetNote" class="mt-1 text-xs text-[#b5a393]">Presets up to 10 kHz select Air; 2.4 GHz selects Vacuum/RF.</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center items-center gap-2">
                 <!-- Inline Air Temperature Compensation -->
                 <div id="airTempControl" class="flex items-center gap-1.5 bg-[#231b15] border border-[#362920] px-2 py-0.5">
                     <label for="tempInput" class="text-[10px] font-mono text-[#b5a393]">TEMP</label>
@@ -212,7 +252,7 @@
                     <span class="text-[10px] font-mono text-[#b5a393]">°C</span>
                 </div>
 
-                <fieldset id="seawaterControl" class="hidden flex-wrap items-center gap-2 min-w-0 border border-[#362920] p-2 text-[10px] font-mono">
+                <fieldset id="seawaterControl" class="hidden flex-wrap justify-center items-center gap-2 min-w-0 border border-[#362920] p-2 text-xs font-mono">
                     <legend class="text-[#b5a393]">SEAWATER CONDITIONS</legend>
                     <label class="flex items-center gap-1">Region
                         <select id="oceanSelect" class="min-w-0 bg-[#120e0b] border border-[#4a382b] p-1"></select>
@@ -231,25 +271,10 @@
 
                 <!-- Direct Velocity Input (m/s) -->
                 <div class="flex items-center gap-1.5 bg-[#231b15] border border-[#362920] px-2 py-0.5">
-                    <label for="velocityInput" class="text-[10px] font-mono text-[#b5a393]">v=</label>
+                    <label for="velocityInput" class="text-xs font-mono text-[#b5a393]">Speed</label>
                     <input id="velocityInput" type="number" step="any" min="0.0001" value="343.21" class="w-24 bg-[#120e0b] border border-[#4a382b] px-1.5 py-0 text-right font-mono text-[11px] font-semibold text-amber-400 tabular-nums focus:outline-none focus:border-[#f97316]">
                     <span class="text-[10px] font-mono text-[#b5a393]">m/s</span>
                 </div>
-            </div>
-
-            <!-- Right: Live Velocity Readout & Quick Frequency Presets -->
-            <div class="flex flex-wrap items-center gap-2">
-                <!-- Quick Presets -->
-                <div class="flex flex-wrap items-center gap-1 font-mono text-[10px]">
-                    <button type="button" onclick="applyFreqPreset(1, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">1Hz</button>
-                    <button type="button" onclick="applyFreqPreset(20, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">20Hz</button>
-                    <button type="button" onclick="applyFreqPreset(40, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">40Hz</button>
-                    <button type="button" onclick="applyFreqPreset(100, '1', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">100Hz</button>
-                    <button type="button" onclick="applyFreqPreset(1, '1e3', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">1kHz</button>
-                    <button type="button" onclick="applyFreqPreset(10, '1e3', 'air')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-[#f97316] text-[#f3ebe1]">10kHz</button>
-                    <button type="button" onclick="applyFreqPreset(2.4, '1e9', 'light')" class="px-1.5 py-0.5 bg-[#231b15] hover:bg-[#2e231b] border border-[#362920] hover:border-amber-400 text-amber-300">2.4GHz</button>
-                </div>
-
                 <!-- Live Velocity Readout -->
                 <div class="hidden sm:flex items-center gap-1.5 bg-[#231b15] border border-[#362920] px-2 py-0.5 font-mono text-[11px] tabular-nums">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#e06d53]"></span>
@@ -261,11 +286,10 @@
         </div>
     </header>
 
-    <!-- 2. MAIN FULL-WIDTH 3-COLUMN ZERO-SCROLL WORKSPACE (1 col mobile, 2 cols tablet md, 3 cols desktop lg) -->
-    <main class="w-full flex-1 min-h-0 p-2 sm:p-2.5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+    <main class="w-full flex-1 min-h-0 p-2 sm:p-2.5 grid grid-cols-1 md:grid-cols-2 gap-2.5">
 
         <!-- =====================================================================
-             COLUMN 1: TRI-DIRECTIONAL CONVERTER (CH-A, CH-B, CH-C) & DSP TELEMETRY
+             COLUMN 1: TRI-DIRECTIONAL CONVERTER (CH-A, CH-B, CH-C)
              ===================================================================== -->
         <section class="flex flex-col gap-2 min-h-0 justify-between">
             
@@ -381,51 +405,6 @@
                 </div>
             </div>
 
-            <!-- Compact Bottom Sub-Card: Spectrum Band & DSP Telemetry -->
-            <div class="bg-[#1c1611] border border-[#362920] p-2.5 flex-1 flex flex-col justify-between min-h-0">
-                <div>
-                    <div class="flex items-center justify-between border-b border-[#362920] pb-1 mb-1.5">
-                        <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">SPECTRUM BAND &amp; DSP TELEMETRY</span>
-                        <span id="wavenumberReadout" class="text-[10px] font-mono text-amber-400 tabular-nums">k = 0.01831 rad/m</span>
-                    </div>
-
-                    <div class="bg-[#231b15] border border-[#362920] px-2 py-1.5 mb-2">
-                        <div class="flex items-center justify-between">
-                            <span id="regimeTitle" class="font-mono text-[11px] font-semibold text-[#f97316]">Infrasound / Sub-Audio (&lt; 20 Hz)</span>
-                            <span id="bandClassificationBadge" class="text-[9px] font-mono px-1.5 py-0 bg-[#120e0b] border border-[#362920] text-[#f3ebe1]">INFRASOUND</span>
-                        </div>
-                        <p id="regimeDetail" class="text-[10px] text-[#b5a393] mt-0.5 line-clamp-2 leading-snug">
-                            Below nominal human auditory threshold (20 Hz). Perceived as tactile pressure oscillation; requires high diaphragm excursion.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- DSP Sample Rates Table -->
-                <div class="border border-[#362920] bg-[#231b15]">
-                    <div class="px-2 py-1 bg-[#120e0b] border-b border-[#362920] grid grid-cols-3 gap-x-2 text-[9px] font-mono text-[#b5a393] uppercase">
-                        <span>SAMPLE RATE (Fs)</span>
-                        <span class="text-right">SAMPLES / CYCLE</span>
-                        <span class="text-right">NYQUIST</span>
-                    </div>
-                    <div class="divide-y divide-[#362920] font-mono text-[10px] tabular-nums">
-                        <div class="px-2 py-1 grid grid-cols-3 gap-x-2 items-center">
-                            <span class="text-[#f3ebe1]">44.1 kHz <span class="text-[9px] text-[#7d6b5d]">CD</span></span>
-                            <span id="spc441" class="text-[#f3ebe1] font-semibold text-right">44,100.0</span>
-                            <span id="nyq441" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;22.05k)</span>
-                        </div>
-                        <div class="px-2 py-1 grid grid-cols-3 gap-x-2 items-center">
-                            <span class="text-[#f3ebe1]">48.0 kHz <span class="text-[9px] text-[#7d6b5d]">PRO</span></span>
-                            <span id="spc480" class="text-[#f3ebe1] font-semibold text-right">48,000.0</span>
-                            <span id="nyq480" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;24.00k)</span>
-                        </div>
-                        <div class="px-2 py-1 grid grid-cols-3 gap-x-2 items-center">
-                            <span class="text-[#f3ebe1]">96.0 kHz <span class="text-[9px] text-[#7d6b5d]">HI-RES</span></span>
-                            <span id="spc960" class="text-[#f3ebe1] font-semibold text-right">96,000.0</span>
-                            <span id="nyq960" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;48.00k)</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
         </section>
 
         <!-- =====================================================================
@@ -493,12 +472,16 @@
         </section>
 
         <!-- =====================================================================
-             COLUMN 3: SPEAKER CONE EXCURSION TIMING & FRACTIONAL WAVELENGTH MATRIX
+             COLLAPSIBLE TIMING, WAVELENGTH & DSP REFERENCES
              ===================================================================== -->
-        <section class="md:col-span-2 lg:col-span-1 flex flex-col gap-2 min-h-0 justify-between">
+        <details class="reference-tables md:col-span-2 min-w-0 self-start border border-[#4a382b] bg-[#1c1611]">
+            <summary class="cursor-pointer px-3 py-3 font-mono text-sm font-semibold text-[#f3ebe1] hover:bg-[#2c221a]">
+                Reference tables: timing, wavelength &amp; DSP
+            </summary>
+            <div class="grid grid-cols-1 lg:grid-cols-2 items-start gap-2 p-2 pt-0">
             
             <!-- TOP HALF: TRANSDUCER / SPEAKER EXCURSION TIMING (T = 1/f) -->
-            <div class="bg-[#1c1611] border border-[#362920] p-2.5 flex flex-col justify-between">
+            <div class="bg-[#1c1611] border border-[#362920] p-2.5 min-w-0">
                 <div>
                     <div class="flex items-center justify-between border-b border-[#362920] pb-1 mb-1.5">
                         <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">TRANSDUCER EXCURSION TIMING</span>
@@ -575,14 +558,15 @@
                 </div>
             </div>
 
-            <!-- BOTTOM HALF: FRACTIONAL WAVELENGTH MATRIX (1λ to λ/10) -->
-            <div class="bg-[#1c1611] border border-[#362920] p-2.5 flex-1 flex flex-col justify-between min-h-0">
+            <div class="grid min-w-0 gap-2">
+            <!-- FRACTIONAL WAVELENGTH MATRIX (1λ to λ/10) -->
+            <div class="bg-[#1c1611] border border-[#362920] p-2.5 min-w-0">
                 <div class="flex items-center justify-between border-b border-[#362920] pb-1 mb-1.5">
                     <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">FRACTIONAL WAVELENGTH MATRIX</span>
                     <span class="text-[10px] font-mono text-amber-400">1λ → λ/10</span>
                 </div>
 
-                <div class="border border-[#362920] bg-[#231b15] overflow-x-auto flex-1 flex flex-col justify-center">
+                <div class="border border-[#362920] bg-[#231b15] overflow-x-auto">
                     <table class="w-full text-left border-collapse inst-table font-mono text-[10px] tabular-nums">
                         <thead>
                             <tr class="bg-[#120e0b] text-[9px] text-[#b5a393] uppercase">
@@ -600,7 +584,50 @@
                     </table>
                 </div>
             </div>
-        </section>
+            <div class="bg-[#1c1611] border border-[#362920] p-2.5 min-w-0">
+                <div class="flex items-center justify-between gap-2 border-b border-[#362920] pb-1 mb-1.5">
+                    <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#f3ebe1]">SPECTRUM BAND &amp; DSP TELEMETRY</span>
+                    <span id="wavenumberReadout" class="text-[10px] font-mono text-amber-400 tabular-nums">k = 0.01831 rad/m</span>
+                </div>
+
+                <div class="bg-[#231b15] border border-[#362920] px-2 py-1.5 mb-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="regimeTitle" class="font-mono text-[11px] font-semibold text-[#f97316]">Infrasound / Sub-Audio (&lt; 20 Hz)</span>
+                        <span id="bandClassificationBadge" class="text-[9px] font-mono px-1.5 py-0 bg-[#120e0b] border border-[#362920] text-[#f3ebe1]">INFRASOUND</span>
+                    </div>
+                    <p id="regimeDetail" class="text-[10px] text-[#b5a393] mt-0.5 line-clamp-2 leading-snug">
+                        Below nominal human auditory threshold (20 Hz). Perceived as tactile pressure oscillation; requires high diaphragm excursion.
+                    </p>
+                </div>
+
+                <div class="border border-[#362920] bg-[#231b15]">
+                    <div class="px-2 py-1 bg-[#120e0b] border-b border-[#362920] grid grid-cols-3 gap-x-2 text-[9px] font-mono text-[#b5a393] uppercase">
+                        <span>SAMPLE RATE (Fs)</span>
+                        <span class="text-right">SAMPLES / CYCLE</span>
+                        <span class="text-right">NYQUIST</span>
+                    </div>
+                    <div class="divide-y divide-[#362920] font-mono text-[10px] tabular-nums">
+                        <div class="px-2 py-1 grid grid-cols-3 gap-x-2 items-center">
+                            <span class="text-[#f3ebe1]">44.1 kHz <span class="text-[9px] text-[#7d6b5d]">CD</span></span>
+                            <span id="spc441" class="text-[#f3ebe1] font-semibold text-right">44,100.0</span>
+                            <span id="nyq441" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;22.05k)</span>
+                        </div>
+                        <div class="px-2 py-1 grid grid-cols-3 gap-x-2 items-center">
+                            <span class="text-[#f3ebe1]">48.0 kHz <span class="text-[9px] text-[#7d6b5d]">PRO</span></span>
+                            <span id="spc480" class="text-[#f3ebe1] font-semibold text-right">48,000.0</span>
+                            <span id="nyq480" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;24.00k)</span>
+                        </div>
+                        <div class="px-2 py-1 grid grid-cols-3 gap-x-2 items-center">
+                            <span class="text-[#f3ebe1]">96.0 kHz <span class="text-[9px] text-[#7d6b5d]">HI-RES</span></span>
+                            <span id="spc960" class="text-[#f3ebe1] font-semibold text-right">96,000.0</span>
+                            <span id="nyq960" class="text-[9px] text-[#e06d53] text-right">PASS (&lt;48.00k)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            </div>
+        </details>
 
     </main>
 
@@ -977,9 +1004,7 @@
             el.mediumButtons.forEach(btn => {
                 const active = btn.dataset.medium === mediumKey
                     || (btn.dataset.medium === 'seawater' && isSeawater);
-                btn.className = active
-                    ? 'medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#f97316] bg-[#f97316]/15 text-[#f97316] font-semibold'
-                    : 'medium-btn px-2 py-0.5 text-[10px] font-mono border border-[#362920] bg-[#231b15] text-[#b5a393] hover:text-[#f3ebe1] hover:border-[#4a382b]';
+                btn.setAttribute('aria-pressed', String(active));
             });
 
             if (mediumKey === 'air') {

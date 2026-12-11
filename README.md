@@ -17,13 +17,13 @@ Open [`wavefreqdistancetime.html`](./wavefreqdistancetime.html) in a modern brow
 - **Wave calculator:** Edit frequency (Hz, kHz, MHz, GHz), wavelength (m, cm, mm, km), or period (s, ms, µs, ns, ps).
 - **Media:** Choose air, vacuum/RF, fresh water, seawater, steel, oak, or a custom speed. Air speed responds to temperature.
 - **Oceans and seas:** Choose one of nine regional seawater presets and adjust water temperature, salinity, and depth to estimate sound speed.
-- **DSP reference:** View frequency-band classification, wavenumber, and sample counts against 44.1, 48, and 96 kHz sample rates.
+- **DSP reference:** Below the fractional wavelength matrix, see frequency-band classification, wavenumber, and sample counts at 44.1, 48, and 96 kHz.
 - **Medium comparison:** Compare speed, wavelength, and period across selected media at the same frequency.
 - **Wave scope:** Animate the wave and transducer phase; pause, reset, change visual speed, or scrub through 0°–360°.
 - **Sampling visualizer:** Choose a standard or custom sample rate (1 Hz–1 GHz), see sample points, and inspect the apparent alias frequency.
 - **Save and share:** Save named presets in this browser, or copy a link that restores the current medium, values, units, phase, comparisons, and sample rate.
 - **Copy and export:** Copy readings or a tab-separated report, and download the analysis as `wave-analysis.csv`.
-- **Reference tables:** Review cycle timing and fractional wavelengths, with copy controls.
+- **Reference tables:** Expand **Reference tables: timing, wavelength & DSP** below the scope to see cycle timing, wavelength fractions, and DSP telemetry. The section is collapsed by default.
 
 The scope speed affects only the illustration; it is not a real-time physical simulation and produces no sound. Saved presets stay in the current browser and are not synced. On phones, the page scrolls vertically and wide tables can scroll horizontally.
 
